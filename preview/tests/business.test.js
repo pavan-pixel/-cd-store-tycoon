@@ -14,6 +14,8 @@ test('open shop sells an item and records gross profit',()=>{const b=setup();b.r
 test('inventory and sales persist across instances',()=>{const b=setup();b.restock('movie-disc',3);const next=new StoreBusiness();assert.equal(next.state.inventory[1].stock,3);assert.equal(next.cash,4730)});
 
 test('selling price cannot fall below cost or exceed five times cost',()=>{const b=setup();assert.equal(b.setPrice('music-cd',100),false);assert.equal(b.setPrice('music-cd',1100),false);assert.equal(b.setPrice('music-cd',280),true);assert.equal(b.state.inventory[0].price,280)});
-test('closing a day reports performance and advances the day',()=>{const b=setup();b.restock('music-cd',2);b.open();b.sell();const report=b.close();assert.equal(report.day,1);assert.equal(report.customers,1);assert.equal(report.revenue,220);assert.equal(report.profit,100);assert.equal(b.state.day,2);assert.equal(b.state.opened,false)});
+test('closing a day reports performance and advances the day',()=>{const b=setup();b.restock('music-cd',2);b.open();b.sell();const report=b.close();assert.equal(report.day,1);assert.equal(report.customers,1);assert.equal(report.revenue,220);assert.equal(report.grossProfit,100);assert.equal(report.operatingCost,310);assert.equal(report.netProfit,-210);assert.equal(report.cash,b.cash);assert.equal(b.state.day,2);assert.equal(b.state.opened,false)});
 
 test('suspending an empty shop does not advance the business day',()=>{const b=setup();b.restock('music-cd',1);b.open();b.sell();b.suspend();assert.equal(b.state.opened,false);assert.equal(b.state.day,1);assert.equal(b.state.lastDayReport,undefined)});
+
+test('daily close charges rent and electricity once',()=>{const b=setup();const before=b.cash;const report=b.close();assert.equal(b.cash,before-310);assert.equal(report.operatingCost,310);assert.equal(b.state.expenses.at(-1).type,'operating')});
