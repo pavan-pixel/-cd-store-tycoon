@@ -38,7 +38,7 @@ button:disabled{opacity:.4}
 <div id="help">WASD: Move · E: Interact · Q: Store panel · Drag: Look around</div>
 <div id="joystick"><div id="stick"></div></div><button class="interact" id="touchInteract">USE</button>
 <div class="panel" id="panel"><h3 id="panelTitle">Store management</h3><p id="panelText">Manage the shop.</p><div class="actions" id="panelActions"></div></div>
-<div class="toast" id="toast"></div><div id="pauseOverlay"><div id="pauseCard"><h2>Game paused</h2><p>Take a break. Your store simulation is paused.</p><button class="primary" id="resumeGame">Resume game</button></div></div><div id="pauseOverlay"><div id="pauseCard"><h2>Game paused</h2><p>Take a break. Your store simulation is paused.</p><button class="primary" id="resumeGame">Resume game</button></div></div>
+<div class="toast" id="toast"></div><div id="pauseOverlay"><div id="pauseCard"><h2>Game paused</h2><p>Take a break. Your store simulation is paused.</p><button class="primary" id="resumeGame">Resume game</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 window.addEventListener('error',e=>{const el=document.getElementById('bootError');if(el){el.style.display='block';el.textContent='Game error: '+(e.message||'Unknown error')+'\\nRefresh the page and send this message.'}});
@@ -216,15 +216,22 @@ exterior.traverse(o=>{if(o.isMesh){o.frustumCulled=true;o.matrixAutoUpdate=false
 
 // floor and building shell
 box(32,.35,26,0,-.25,0,mats.floor);box(32,6,.35,0,2.75,-13,mats.wall);box(.35,6,26,-16,2.75,0,mats.wall);box(.35,6,26,16,2.75,0,mats.wall);
-// Expanded storefront frontage with a wider central entrance vestibule.
-box(11,3,.16,-10.5,1.5,12.85,mats.glass);box(11,3,.16,10.5,1.5,12.85,mats.glass);
-box(.18,3,.22,-5,1.5,12.8,mats.metal);box(.18,3,.22,5,1.5,12.8,mats.metal);
+// Rebuilt storefront: glazed display bays, framed automatic sliding doors and a clear central opening.
+box(10,3,.16,-11,1.5,12.85,mats.glass);box(10,3,.16,11,1.5,12.85,mats.glass);
+for(const x of [-16,-6,6,16])box(.2,3.2,.28,x,1.6,12.82,mats.metal);
+box(12,.22,.32,0,3.12,12.82,mats.metal);
+box(5.7,2.85,.09,-2.95,1.43,12.78,mats.glass);
+box(5.7,2.85,.09,2.95,1.43,12.78,mats.glass);
+box(.12,2.8,.16,0,1.4,12.7,signGold);
+box(7,.12,.55,0,.05,13.2,mats.dark);
+box(6.7,.035,.12,0,.12,13.2,mats.green);
+for(const x of [-3.1,3.1])box(.12,3,.16,x,1.5,12.72,mats.metal);
 box(32,.2,.35,0,5.75,-13,mats.dark);
 box(24,.2,.35,0,5.75,-9.5,mats.dark); // rear fascia
 // ceiling beams, lighting
 for(let x=-9;x<=9;x+=6){box(.16,.22,18,x,5.2,0,mats.metal);let l=new THREE.PointLight(0xffe8c7,38,13);l.position.set(x,4.8,0);scene.add(l)}
 // front entry threshold and glass frontage
-box(8,2.8,.15,-7,1.4,9.35,mats.glass);box(8,2.8,.15,7,1.4,9.35,mats.glass);box(.18,3,.22,-3,1.5,9.3,mats.metal);box(.18,3,.22,3,1.5,9.3,mats.metal);
+// Interior display glazing remains on the side wings; the central door path stays unobstructed.
 label('PLAY • WATCH • REPEAT',8.4,1.45,0,4.45,-9.28);
 // floor zones
 box(8,.04,5,-7,-.04,-6.5,new THREE.MeshStandardMaterial({color:0x273b4c}));box(8,.04,5,7,-.04,-6.5,new THREE.MeshStandardMaterial({color:0x343044}));
@@ -338,8 +345,33 @@ function movePlayer(dx,dz){moveEntity(player,dx,dz,PLAYER_RADIUS);}
 const interactables=[{name:'Checkout counter',pos:new THREE.Vector3(0,0,4.5),type:'counter'},{name:'Movie section',pos:new THREE.Vector3(-7,0,-2.7),type:'movies'},{name:'Gaming section',pos:new THREE.Vector3(7,0,-2.7),type:'games'},{name:'Stockroom',pos:new THREE.Vector3(8.5,0,-3),type:'stock'}];
 // Stable mobile renderer: keep PBR texture maps and soft shadow maps enabled.
 // SSAO and planar reflections are disabled temporarily until a mobile-safe pipeline is added.
-// Player
-const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.65,5,10),new THREE.MeshStandardMaterial({color:0x4dbb91,roughness:.65}));body.position.y=.78;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),new THREE.MeshPhysicalMaterial({color:0xc99170,roughness:.42,metalness:0,thickness:.35,attenuationDistance:.8,attenuationColor:new THREE.Color(0xd98d72),emissive:0x2b1008,emissiveIntensity:.035}));head.position.y=1.42;head.castShadow=true;player.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.255,16,8,0,Math.PI*2,0,Math.PI*.52),new THREE.MeshStandardMaterial({color:0x24252a}));hair.position.y=1.49;player.add(hair);player.position.set(0,0,7);player.rotation.y=Math.PI;scene.add(player);
+// Player character: articulated low-poly human model with separate clothing, limbs and shoes.
+const player=new THREE.Group();
+const skinMat=new THREE.MeshStandardMaterial({color:0xb98268,roughness:.78});
+const shirtMat=new THREE.MeshStandardMaterial({color:0x176b58,roughness:.78});
+const trouserMat=new THREE.MeshStandardMaterial({color:0x263342,roughness:.86});
+const shoeMat=new THREE.MeshStandardMaterial({color:0x171b20,roughness:.72});
+const hairMat=new THREE.MeshStandardMaterial({color:0x17191d,roughness:.9});
+function limb(parent,geo,mat,x,y,z){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+const torso=limb(player,new THREE.CapsuleGeometry(.34,.48,5,10),shirtMat,0,1.02,0);
+limb(player,new THREE.SphereGeometry(.22,16,12),skinMat,0,1.62,0);
+const head=limb(player,new THREE.SphereGeometry(.245,18,14),skinMat,0,1.83,0);
+const hair=limb(player,new THREE.SphereGeometry(.25,18,10,0,Math.PI*2,0,Math.PI*.58),hairMat,0,1.91,0);
+const neck=limb(player,new THREE.CylinderGeometry(.09,.1,.16,10),skinMat,0,1.57,0);
+const leftArm=new THREE.Group();leftArm.position.set(-.39,1.32,0);player.add(leftArm);
+limb(leftArm,new THREE.CapsuleGeometry(.105,.48,4,8),shirtMat,0,-.27,0);
+limb(leftArm,new THREE.SphereGeometry(.105,10,8),skinMat,0,-.57,0);
+const rightArm=new THREE.Group();rightArm.position.set(.39,1.32,0);player.add(rightArm);
+limb(rightArm,new THREE.CapsuleGeometry(.105,.48,4,8),shirtMat,0,-.27,0);
+limb(rightArm,new THREE.SphereGeometry(.105,10,8),skinMat,0,-.57,0);
+const leftLeg=new THREE.Group();leftLeg.position.set(-.17,.78,0);player.add(leftLeg);
+limb(leftLeg,new THREE.CapsuleGeometry(.14,.5,4,8),trouserMat,0,-.29,0);
+limb(leftLeg,new THREE.BoxGeometry(.25,.14,.42),shoeMat,0,-.62,-.08);
+const rightLeg=new THREE.Group();rightLeg.position.set(.17,.78,0);player.add(rightLeg);
+limb(rightLeg,new THREE.CapsuleGeometry(.14,.5,4,8),trouserMat,0,-.29,0);
+limb(rightLeg,new THREE.BoxGeometry(.25,.14,.42),shoeMat,0,-.62,-.08);
+player.userData.rig={leftArm,rightArm,leftLeg,rightLeg};
+player.position.set(0,0,7);player.rotation.y=Math.PI;scene.add(player);
 // customers
 const customers=[];function makeCustomer(x,z,color){let g=new THREE.Group();let b=new THREE.Mesh(new THREE.CapsuleGeometry(.29,.55,4,8),new THREE.MeshStandardMaterial({color}));b.position.y=.68;b.castShadow=true;g.add(b);let h=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),new THREE.MeshStandardMaterial({color:0xb98166}));h.position.y=1.27;g.add(h);g.position.set(x,0,z);scene.add(g);customers.push({g,goal:new THREE.Vector3(x,0,z),timer:0})}
 makeCustomer(-8,3,0x608ab0);makeCustomer(6,2,0xb16c82);makeCustomer(2,-1,0x9a9b61);
@@ -406,7 +438,7 @@ let sx=paused?0:(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x
 let sy=paused?0:(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;
 let forwardX=-Math.sin(cameraYaw),forwardZ=-Math.cos(cameraYaw),rightX=Math.cos(cameraYaw),rightZ=-Math.sin(cameraYaw);
 let ix=rightX*sx+forwardX*(-sy),iz=rightZ*sx+forwardZ*(-sy);
-let len=Math.hypot(ix,iz);if(len>.08){ix/=Math.max(1,len);iz/=Math.max(1,len);movePlayer(ix*4.1*dt,iz*4.1*dt);player.rotation.y=Math.atan2(ix,iz)}player.position.x=THREE.MathUtils.clamp(player.position.x,-46,46);player.position.z=THREE.MathUtils.clamp(player.position.z,-12.0,48);
+let len=Math.hypot(ix,iz);if(len>.08){ix/=Math.max(1,len);iz/=Math.max(1,len);movePlayer(ix*4.1*dt,iz*4.1*dt);player.rotation.y=Math.atan2(ix,iz)}const moving=len>.08&&!paused;const gait=moving?Math.sin(performance.now()*.012)*.62:0;player.userData.rig.leftLeg.rotation.x=gait;player.userData.rig.rightLeg.rotation.x=-gait;player.userData.rig.leftArm.rotation.x=-gait*.7;player.userData.rig.rightArm.rotation.x=gait*.7;player.position.x=THREE.MathUtils.clamp(player.position.x,-46,46);player.position.z=THREE.MathUtils.clamp(player.position.z,-12.0,48);
 let nearest=null,dist=99;for(let item of interactables){let d=player.position.distanceTo(item.pos);if(d<2.2&&d<dist){nearest=item;dist=d}}near=nearest;$('touchInteract').style.opacity=near?'1':'.45';
 if(!paused)for(let i=0;i<customers.length;i++){
  const c=customers[i],v=c.goal.clone().sub(c.g.position);
