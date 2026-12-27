@@ -200,7 +200,7 @@ renderer.domElement.addEventListener('wheel',e=>{cameraDistance=THREE.MathUtils.
 let cullTick=0;
 function updateVisibility(){
  const cameraInside=player.position.z<7.8 && player.position.z>-8.8 && Math.abs(player.position.x)<11.1;
- exterior.visible=!cameraInside || camera.position.z>8.5;
+ exterior.visible=!cameraInside || player.position.z>6.5 || Math.abs(player.position.x)>10.5;
  exterior.traverse(o=>{
   if(!o.isMesh)return;
   o.frustumCulled=true;
