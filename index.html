@@ -535,7 +535,8 @@ $('mgMovie').addEventListener('click',()=>{orderDelivery('movies');refreshManage
 $('mgGames').addEventListener('click',()=>{orderDelivery('games');refreshManagement()});
 $('mgHire').addEventListener('click',hireAssistant);
 $('mgUpgradeBtn').addEventListener('click',upgradeStore);
-$('mgMarketing').addEventListener('click',()=>{if(marketing||cash<1500)return;cash-=1500;marketing=true;toast('Neighbourhood marketing campaign launched.');hud();refreshManagement();saveGame()});\n$('mgDisplay').addEventListener('click',()=>{if(premiumDisplays||cash<2000)return;cash-=2000;premiumDisplays=true;toast('Premium product displays installed.');hud();refreshManagement();saveGame()});
+$('mgMarketing').addEventListener('click',()=>{if(marketing||cash<1500)return;cash-=1500;marketing=true;toast('Neighbourhood marketing campaign launched.');hud();refreshManagement();saveGame()});
+$('mgDisplay').addEventListener('click',()=>{if(premiumDisplays||cash<2000)return;cash-=2000;premiumDisplays=true;toast('Premium product displays installed.');hud();refreshManagement();saveGame()});
 $('pauseToggle').addEventListener('click',pauseGame);
 $('resumeGame').addEventListener('click',resumeGame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
