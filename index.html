@@ -43,12 +43,32 @@ button:disabled{opacity:.4}
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 window.addEventListener('error',e=>{const el=document.getElementById('bootError');if(el){el.style.display='block';el.textContent='Game error: '+(e.message||'Unknown error')+'\\nRefresh the page and send this message.'}});
 window.addEventListener('unhandledrejection',e=>{const el=document.getElementById('bootError');if(el){el.style.display='block';el.textContent='Game loading error: '+String(e.reason)}});
-const root=document.querySelector('#game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x182330);scene.fog=new THREE.Fog(0x182330,24,55);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;root.appendChild(renderer.domElement);
+const root=document.querySelector('#game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x182330);scene.fog=new THREE.Fog(0x182330,34,85);
+function showBootError(message){
+ const el=document.getElementById('bootError');
+ if(el){el.style.display='block';el.textContent='CD Store Tycoon could not start the 3D renderer.\\n'+message+'\\nTry reloading Safari. If this repeats, send this error screenshot.'}
+}
+let renderer;
+try{
+ renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPreference:'default',stencil:false,depth:true});
+}catch(firstError){
+ try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});}
+ catch(secondError){showBootError('WebGL is unavailable on this browser/device.');throw secondError;}
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate=true;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+root.appendChild(renderer.domElement);
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();showBootError('The graphics context was lost. Reload the page to restore the game.')},false);
+
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,120);
 const target=new THREE.Vector3(0,1.15,0);
 let cameraYaw=0,cameraPitch=.22,cameraDistance=7.2;
-scene.add(new THREE.HemisphereLight(0xd9edff,0x41404a,1.65));const sun=new THREE.DirectionalLight(0xffe6c5,2.25);sun.position.set(-8,18,12);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.radius=5;sun.shadow.bias=-0.00018;sun.shadow.normalBias=.025;sun.shadow.camera.left=-20;sun.shadow.camera.right=20;sun.shadow.camera.top=20;sun.shadow.camera.bottom=-20;scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xd9edff,0x41404a,1.65));const sun=new THREE.DirectionalLight(0xffe6c5,2.25);sun.position.set(-8,18,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=3;sun.shadow.bias=-0.00018;sun.shadow.normalBias=.025;sun.shadow.camera.left=-20;sun.shadow.camera.right=20;sun.shadow.camera.top=20;sun.shadow.camera.bottom=-20;scene.add(sun);
 function proceduralTexture(kind){
  const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');
  if(kind==='floor'){
@@ -274,7 +294,7 @@ function updateVisibility(){
   o.visible=o.userData._rangeVisible;
  });
 }
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);let sx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
+let firstFrameRendered=false;const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);let sx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
 let sy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;
 let forwardX=-Math.sin(cameraYaw),forwardZ=-Math.cos(cameraYaw),rightX=Math.cos(cameraYaw),rightZ=-Math.sin(cameraYaw);
 let ix=rightX*sx+forwardX*(-sy),iz=rightZ*sx+forwardZ*(-sy);
@@ -293,16 +313,16 @@ const camRay=new THREE.Raycaster(camOrigin,camVector.clone().normalize(),.15,cam
 const camHits=camRay.intersectObjects(scene.children,true).filter(hit=>!player.children.includes(hit.object));
 const safeDesired=camHits.length?camOrigin.clone().addScaledVector(camVector.normalize(),Math.max(1.25,camHits[0].distance-.3)):desired;
 camera.position.lerp(safeDesired,1-Math.exp(-9*dt));
-camera.lookAt(target);if((cullTick++%8)===0)updateVisibility();renderer.render(scene,camera)}
+camera.lookAt(target);if((cullTick++%8)===0)updateVisibility();renderer.render(scene,camera);if(!firstFrameRendered){firstFrameRendered=true;const el=document.getElementById('bootError');if(el)el.style.display='none'}}
 function resize(){
  const w=Math.max(1,document.documentElement.clientWidth),h=Math.max(1,window.visualViewport?.height||document.documentElement.clientHeight);
  renderer.setSize(w,h,false);camera.aspect=w/h;
- camera.fov=w>h?66:58;camera.updateProjectionMatrix();
+ camera.fov=w>h?68:62;camera.updateProjectionMatrix();
 }
 window.addEventListener('resize',resize,{passive:true});
 window.addEventListener('orientationchange',()=>setTimeout(resize,180),{passive:true});
 window.visualViewport?.addEventListener('resize',resize,{passive:true});
 screen.orientation?.addEventListener?.('change',()=>setTimeout(resize,180));
-resize();hud();animate();
+resize();hud();animate();setTimeout(()=>{if(!firstFrameRendered)showBootError('The scene did not render a frame. Check Safari WebGL support or reload the page.')},7000);
 </script>
 </body></html>
