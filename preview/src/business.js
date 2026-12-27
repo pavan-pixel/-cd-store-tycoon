@@ -53,7 +53,7 @@ export function createBusinessPanel(root,business,callbacks){
  };
  $('#businessClose').onclick=()=>panel.classList.add('hidden');
  $('#businessProducts').addEventListener('change',e=>{const id=e.target.dataset.price;if(!id)return;const ok=business.setPrice(id,e.target.value);$('#businessMessage').textContent=ok?'Selling price updated.':'Price must be between cost and five times cost.';render();callbacks.onUpdate?.()});
- $('#closeShop').onclick=()=>{const report=business.close();$('#businessMessage').textContent='Day '+report.day+' closed · '+report.customers+' customers · ₹'+report.profit+' gross profit.';callbacks.onCloseDay?.(report);render();callbacks.onUpdate?.()};
+ $('#closeShop').onclick=()=>{const report=business.close();$('#businessMessage').textContent='Day '+report.day+' closed · '+report.customers+' customers · ₹'+report.netProfit+' net profit after ₹'+report.operatingCost+' expenses.';callbacks.onCloseDay?.(report);render();callbacks.onUpdate?.()};
  $('#buyStock').onclick=()=>{let count=0;panel.querySelectorAll('[data-stock]').forEach(input=>{const q=Number(input.value);if(q>0){const r=business.restock(input.dataset.stock,q);if(r.ok)count+=q;else $('#businessMessage').textContent=r.message}});if(count){$('#businessMessage').textContent='Purchased '+count+' items. Your shelves are stocked.';callbacks.onRestock?.()}render();callbacks.onUpdate?.()};
  $('#openShop').onclick=()=>{const r=business.open();$('#businessMessage').textContent=r.message;if(r.ok)callbacks.onOpen?.();render();callbacks.onUpdate?.()};
  $('#saveGame').onclick=()=>{business.save();callbacks.onSave?.();$('#businessMessage').textContent='Progress saved on this device.'};
