@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>CD Store Tycoon — Third Person 3D</title>
+<style>
+:root{--bg:#0c1118;--panel:rgba(16,23,33,.94);--line:#344252;--text:#eef4fa;--muted:#a9b6c6;--green:#68e0ad;--gold:#f2c66d}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;touch-action:none}
+#game{position:fixed;inset:0;width:100vw;height:100dvh}canvas{display:block;width:100%;height:100%;touch-action:none}
+header{position:fixed;z-index:5;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:10px}
+.brand,.stats,.objective,.bottom,.interact,.toast{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(12px);box-shadow:0 8px 30px #0005}
+.brand{padding:10px 14px;border-radius:12px;font-weight:900;letter-spacing:.12em}.brand span{color:var(--green)}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.16em;margin-top:2px}
+.stats{display:flex;gap:16px;padding:9px 13px;border-radius:12px;align-items:center}.stats button{padding:6px 9px;pointer-events:auto;min-width:34px}.stats small{display:block;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.1em}.stats b{font-size:15px}
+.objective{position:fixed;z-index:4;top:82px;left:14px;border-radius:10px;padding:10px 13px;max-width:260px;font-size:12px}.objective strong{display:block;color:var(--gold);font-size:10px;letter-spacing:.12em;margin-bottom:3px}
+.bottom{position:fixed;z-index:4;bottom:14px;left:50%;transform:translateX(-50%);border-radius:13px;padding:9px 13px;display:flex;gap:8px;align-items:center;white-space:nowrap;font-size:11px;color:var(--muted)}
+button{border:1px solid #506176;background:#253446;color:var(--text);padding:9px 12px;border-radius:9px;font-weight:750;font-size:12px}
+button.primary{background:var(--green);color:#082219;border-color:var(--green)}
+button:disabled{opacity:.4}
+.interact{position:fixed;z-index:7;right:22px;bottom:28px;border-radius:50%;width:76px;height:76px;display:none;align-items:center;justify-content:center;background:#1b3d35;border-color:#68e0ad;color:#baffdf;font-weight:900}
+#joystick{position:fixed;z-index:6;left:22px;bottom:24px;width:116px;height:116px;border-radius:50%;background:#111c2acc;border:1px solid #71819688;display:none;touch-action:none}
+#stick{position:absolute;width:48px;height:48px;border-radius:50%;left:33px;top:33px;background:#a9bacd;border:2px solid white;box-shadow:0 3px 12px #0008}
+.panel{position:fixed;z-index:8;right:14px;top:82px;width:min(300px,calc(100vw - 28px));background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;display:none;box-shadow:0 12px 35px #0008}
+.panel h3{margin:0 0 7px;font-size:14px}.panel p{margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.5}.panel .actions{display:flex;gap:8px}.panel .actions button{flex:1}
+.toast{position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:12px;padding:12px 18px;font-weight:750;display:none;max-width:85vw;text-align:center}
+#pauseOverlay{position:fixed;z-index:20;inset:0;display:none;align-items:center;justify-content:center;background:#070c13c9;backdrop-filter:blur(8px)}#manageToggle{pointer-events:auto;background:#183d35;border-color:#68e0ad;color:#baffdf}#management{position:fixed;z-index:15;inset:12px;background:rgba(10,16,24,.97);border:1px solid #405266;border-radius:18px;display:none;color:#eef4fa;padding:16px;overflow:auto;box-shadow:0 20px 70px #000b}#management .mg-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}#management h2{margin:0;font-size:20px}#management .mg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#management .mg-card{background:#182534;border:1px solid #34495c;border-radius:13px;padding:12px;min-width:0}#management .mg-card h3{margin:0 0 7px;font-size:13px;color:#f2c66d}#management .mg-card p{margin:4px 0;color:#bac8d7;font-size:12px;line-height:1.45}#management .mg-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}#management button{min-height:38px}#management .wide{grid-column:1/-1}@media(max-width:560px){#management{inset:7px;padding:11px}#management .mg-grid{grid-template-columns:1fr}#management h2{font-size:17px}}#pauseCard{width:min(320px,calc(100vw - 36px));padding:22px;background:#111c29;border:1px solid #46586b;border-radius:16px;text-align:center;box-shadow:0 20px 60px #0009}#pauseCard h2{margin:0 0 8px}#pauseCard p{color:var(--muted);font-size:13px;line-height:1.5}#pauseCard button{width:100%;margin-top:8px;padding:12px}#pauseOverlay{position:fixed;z-index:20;inset:0;display:none;align-items:center;justify-content:center;background:#070c13c9;backdrop-filter:blur(8px)}#pauseCard{width:min(320px,calc(100vw - 36px));padding:22px;background:#111c29;border:1px solid #46586b;border-radius:16px;text-align:center;box-shadow:0 20px 60px #0009}#pauseCard h2{margin:0 0 8px}#pauseCard p{color:var(--muted);font-size:13px;line-height:1.5}#pauseCard button{width:100%;margin-top:8px;padding:12px}#help{position:fixed;z-index:4;right:14px;bottom:14px;color:#d4deea;font-size:10px;background:#101721bb;padding:8px 10px;border-radius:9px}
+@media(pointer:coarse){#joystick{display:block}.interact{display:flex}.bottom{bottom:150px;left:50%;font-size:10px}#help{display:none}.objective{top:75px}}
+@media(max-width:700px){header{left:8px;right:8px;top:8px;flex-direction:column;align-items:flex-start}.brand{padding:7px 10px;font-size:12px}.brand small{font-size:8px}.stats{gap:10px;padding:7px 10px}.stats b{font-size:12px}.objective{top:105px;left:8px;max-width:190px;padding:8px;font-size:10px}.bottom{bottom:150px}.interact{right:16px;bottom:30px;width:68px;height:68px}#joystick{left:14px;bottom:20px}}
+@media(orientation:landscape) and (max-height:520px){header{flex-direction:row;align-items:flex-start}.brand{padding:5px 8px;font-size:10px}.brand small{font-size:7px}.stats{gap:8px;padding:5px 8px}.stats b{font-size:11px}.objective{top:62px;max-width:180px;padding:6px;font-size:9px}#joystick{width:92px;height:92px;left:12px;bottom:10px}#stick{left:22px;top:22px;width:44px;height:44px}.interact{width:58px;height:58px;right:14px;bottom:14px}.bottom{display:none}}
+</style>
+</head>
+<body>
+<div id="game"></div><div id="bootError" style="display:none;position:fixed;z-index:99;inset:12px;background:#151d28;color:#fff;padding:18px;border:1px solid #506176;border-radius:12px;font:14px system-ui;white-space:pre-wrap">Game loading error. Refresh the page or send this message to support.</div>
+
+<header><div class="brand">CD<span>STORE</span> TYCOON<small>THIRD-PERSON STORE SIMULATOR</small></div>
+<div class="stats"><div><small>FPS</small><b id="fps">--</b></div><div><small>Cash</small><b id="cash">₹25,000</b></div><div><small>Day</small><b id="day">01</b></div><div><small>Store</small><b id="storeStatus">CLOSED</b></div><div><small>Visitors</small><b id="visitors">0</b></div><button id="manageToggle" aria-label="Store management">STORE</button><button id="pauseToggle" aria-label="Pause game">Ⅱ</button></div></header>
+<div class="objective"><strong>YOUR NEXT MOVE</strong><span id="objectiveText">Explore the store. Visit the stockroom to collect inventory.</span></div>
+<div class="bottom"><span>Joystick / WASD to move</span><span>•</span><span>E to interact</span><span>•</span><span>Drag right side to look around</span></div>
+<div id="help">WASD: Move · E: Interact · Q: Store panel · Drag: Look around</div>
+<div id="joystick"><div id="stick"></div></div><button class="interact" id="touchInteract">USE</button>
+<div class="panel" id="panel"><h3 id="panelTitle">Store management</h3><p id="panelText">Manage the shop.</p><div class="actions" id="panelActions"></div></div>
+<div id="management"><div class="mg-head"><div><h2>CD Store Management</h2><small id="mgDay">Day 01 · Store closed</small></div><button id="mgClose">CLOSE ✕</button></div><div class="mg-grid"><section class="mg-card"><h3>FINANCES</h3><p id="mgFinance"></p><div class="mg-actions"><button id="mgOpen">Open / Close store</button><button id="mgSave">Save game</button></div></section><section class="mg-card"><h3>INVENTORY</h3><p id="mgInventory"></p><div class="mg-actions"><button id="mgMovie">Order movies · ₹1,800</button><button id="mgGames">Order games · ₹4,800</button></div></section><section class="mg-card"><h3>STAFF</h3><p id="mgStaff"></p><div class="mg-actions"><button id="mgHire">Hire assistant · ₹3,000</button></div></section><section class="mg-card"><h3>STORE UPGRADES</h3><p id="mgUpgrade"></p><div class="mg-actions"><button id="mgUpgradeBtn">Upgrade store · ₹8,000</button></div></section><section class="mg-card wide"><h3>DAILY REPORT</h3><p id="mgReport"></p></section></div></div><div class="toast" id="toast"></div><div id="pauseOverlay"><div id="pauseCard"><h2>Game paused</h2><p>Take a break. Your store simulation is paused.</p><button class="primary" id="resumeGame">Resume game</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+window.addEventListener('error',e=>{const el=document.getElementById('bootError');if(el){el.style.display='block';el.textContent='Game error: '+(e.message||'Unknown error')+'\\nRefresh the page and send this message.'}});
+window.addEventListener('unhandledrejection',e=>{const el=document.getElementById('bootError');if(el){el.style.display='block';el.textContent='Game loading error: '+String(e.reason)}});
+const root=document.querySelector('#game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x182330);scene.fog=new THREE.Fog(0x182330,42,105);
+function showBootError(message){
+ const el=document.getElementById('bootError');
+ if(el){el.style.display='block';el.textContent='CD Store Tycoon could not start the 3D renderer.\\n'+message+'\\nTry reloading Safari. If this repeats, send this error screenshot.'}
+}
+let renderer;
+try{
+ renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPreference:'default',stencil:false,depth:true});
+}catch(firstError){
+ try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});}
+ catch(secondError){showBootError('WebGL is unavailable on this browser/device.');throw secondError;}
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate=true;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+root.appendChild(renderer.domElement);
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();showBootError('The graphics context was lost. Reload the page to restore the game.')},false);
+
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,120);
+const target=new THREE.Vector3(0,1.15,0);
+let cameraYaw=0,cameraPitch=.16,cameraDistance=4.8;
+scene.add(new THREE.HemisphereLight(0xd9edff,0x41404a,1.65));const sun=new THREE.DirectionalLight(0xffe6c5,2.25);sun.position.set(-8,18,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=3;sun.shadow.bias=-0.00018;sun.shadow.normalBias=.025;sun.shadow.camera.left=-20;sun.shadow.camera.right=20;sun.shadow.camera.top=20;sun.shadow.camera.bottom=-20;scene.add(sun);
+function proceduralTexture(kind){
+ const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');
+ if(kind==='floor'){
+  g.fillStyle='#777d82';g.fillRect(0,0,512,512);
+  for(let y=0;y<512;y+=64)for(let x=0;x<512;x+=64){
+   const n=Math.random()*22-11;g.fillStyle='rgb('+Math.round(119+n)+','+Math.round(126+n)+','+Math.round(130+n)+')';g.fillRect(x+2,y+2,60,60);
+   g.strokeStyle='rgba(25,31,36,.5)';g.lineWidth=3;g.strokeRect(x+1,y+1,62,62);
+  }
+  for(let i=0;i<18000;i++){let v=Math.random()*65;g.fillStyle='rgba('+v+','+v+','+v+',.12)';g.fillRect(Math.random()*512,Math.random()*512,1.5,1.5)}
+ }else{
+  g.fillStyle='#79583e';g.fillRect(0,0,512,512);
+  for(let y=0;y<512;y+=32){g.fillStyle=y%64?'#846044':'#6e4e36';g.fillRect(0,y,512,29);g.strokeStyle='rgba(30,17,10,.35)';g.beginPath();g.moveTo(0,y+29);g.lineTo(512,y+29);g.stroke()}
+  for(let i=0;i<900;i++){g.strokeStyle='rgba(35,20,12,.12)';g.beginPath();let x=Math.random()*512,y=Math.random()*512;g.moveTo(x,y);g.lineTo(x+Math.random()*90,y);g.stroke()}
+ }
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;
+}
+const floorTex=proceduralTexture('floor');floorTex.repeat.set(5,4);
+const woodTex=proceduralTexture('wood');woodTex.repeat.set(2,1);
+function makeSurfaceMaps(seed=1){
+ const normalCanvas=document.createElement('canvas');normalCanvas.width=normalCanvas.height=256;
+ const roughCanvas=document.createElement('canvas');roughCanvas.width=roughCanvas.height=256;
+ const ng=normalCanvas.getContext('2d'),rg=roughCanvas.getContext('2d');
+ const nd=ng.createImageData(256,256),rd=rg.createImageData(256,256);
+ for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+  const i=(y*256+x)*4;
+  const noise=(Math.sin((x+seed)*.13)*Math.cos((y-seed)*.17)+Math.sin((x+y)*.07))*.5;
+  nd.data[i]=Math.round(128+noise*34);
+  nd.data[i+1]=Math.round(128+Math.cos(x*.11)*Math.sin(y*.09)*22);
+  nd.data[i+2]=250;nd.data[i+3]=255;
+  const rough=Math.round(178+noise*25);
+  rd.data[i]=rd.data[i+1]=rd.data[i+2]=rough;rd.data[i+3]=255;
+ }
+ ng.putImageData(nd,0,0);rg.putImageData(rd,0,0);
+ const normal=new THREE.CanvasTexture(normalCanvas),roughness=new THREE.CanvasTexture(roughCanvas);
+ normal.wrapS=normal.wrapT=roughness.wrapS=roughness.wrapT=THREE.RepeatWrapping;
+ normal.colorSpace=THREE.NoColorSpace;roughness.colorSpace=THREE.NoColorSpace;
+ normal.repeat.set(5,4);roughness.repeat.set(5,4);
+ return {normal,roughness};
+}
+const floorMaps=makeSurfaceMaps(5),woodMaps=makeSurfaceMaps(19);
+woodMaps.normal.repeat.set(2,1);woodMaps.roughness.repeat.set(2,1);
+const mats={floor:new THREE.MeshStandardMaterial({map:floorTex,normalMap:floorMaps.normal,normalScale:new THREE.Vector2(.42,.42),roughnessMap:floorMaps.roughness,roughness:.82}),wall:new THREE.MeshStandardMaterial({color:0x303e4c,roughness:.8}),dark:new THREE.MeshStandardMaterial({color:0x18222e,roughness:.75}),wood:new THREE.MeshStandardMaterial({map:woodTex,normalMap:woodMaps.normal,normalScale:new THREE.Vector2(.28,.28),roughnessMap:woodMaps.roughness,roughness:.72}),metal:new THREE.MeshStandardMaterial({color:0x536575,metalness:.65,roughness:.35}),glass:new THREE.MeshStandardMaterial({color:0x70b6c7,metalness:.25,roughness:.2,transparent:true,opacity:.38}),white:new THREE.MeshStandardMaterial({color:0xe8edf0,roughness:.45}),green:new THREE.MeshStandardMaterial({color:0x4fc99a,roughness:.5})};
+function box(w,h,d,x,y,z,mat,opts={}){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+function cyl(r1,r2,h,x,y,z,mat){let m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,16),mat);m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
+function textTexture(text,bg='#142432',fg='#75e0b0'){let c=document.createElement('canvas');c.width=512;c.height=128;let x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,512,128);x.fillStyle=fg;x.font='bold 46px Arial';x.textAlign='center';x.fillText(text,256,82);let t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+function label(text,w,h,x,y,z){let m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:textTexture(text),transparent:false}));m.position.set(x,y,z);scene.add(m);return m}
+// Outdoor surroundings: continuous ground, street, sidewalk, parking, street furniture and low-poly city blocks.
+const exterior=new THREE.Group();scene.add(exterior);
+const asphaltMat=new THREE.MeshStandardMaterial({color:0x252d35,roughness:.96});
+const sidewalkMat=new THREE.MeshStandardMaterial({color:0x9a9b98,roughness:.9});
+const grassMat=new THREE.MeshStandardMaterial({color:0x3e6546,roughness:1});
+const curbMat=new THREE.MeshStandardMaterial({color:0xc4c3b9,roughness:.85});
+const roadLineMat=new THREE.MeshBasicMaterial({color:0xd7d2b8});
+function extBox(w,h,d,x,y,z,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.receiveShadow=true;m.castShadow=true;m.frustumCulled=true;exterior.add(m);return m;}
+extBox(150,.25,150,0,-.58,0,grassMat);
+extBox(100,.12,42,0,-.43,29,asphaltMat);
+extBox(100,.16,7,0,-.34,7.5,sidewalkMat);
+extBox(100,.16,4,0,-.34,13,sidewalkMat);
+extBox(100,.22,.28,0,-.22,10.9,curbMat);
+for(let x=-46;x<=46;x+=8)extBox(3,.025,.12,x,-.25,29,roadLineMat);
+// Parking bays in front of the shop.
+for(let x=-22;x<=22;x+=5)extBox(.09,.02,5,x,-.25,23,roadLineMat);
+// Adjacent shop blocks and distant urban silhouettes frame the playable store.
+const blockMats=[0x777b83,0x8c8275,0x596a78,0x9b8f82].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.9}));
+for(let i=0;i<7;i++){
+ const x=-42+i*14;
+ if(Math.abs(x)<16)continue;
+ const w=10+(i%3)*2,h=7+(i%4)*2;
+ extBox(w,h,7,x,h/2-.35,4,blockMats[i%blockMats.length]);
+ extBox(w*.72,1.3,.12,x,h*.55,7.56,new THREE.MeshStandardMaterial({color:0x263b4c,metalness:.25,roughness:.35}));
+ extBox(w*.8,.18,.35,x,h-.35,7.7,mats?.metal||new THREE.MeshStandardMaterial({color:0x343c45}));
+}
+// Street lamps.
+const lampMat=new THREE.MeshStandardMaterial({color:0x303942,metalness:.7,roughness:.4});
+const lampGlow=new THREE.MeshStandardMaterial({color:0xffe5a8,emissive:0xffd27b,emissiveIntensity:1.2});
+for(let x=-36;x<=36;x+=18){
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,5,8),lampMat);pole.position.set(x,2,16);exterior.add(pole);
+ extBox(.9,.12,.25,x,4.45,16,lampMat);extBox(.55,.12,.2,x,4.35,16,lampGlow);
+}
+// Low-poly ornamental trees along the sidewalk.
+const trunkMat=new THREE.MeshStandardMaterial({color:0x59402c,roughness:1});
+const leafMats=[0x315d3d,0x3c7046,0x527d4a].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
+for(let x=-44;x<=44;x+=11){
+ if(Math.abs(x)<17)continue;
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,1.8,7),trunkMat);trunk.position.set(x,.35,11);exterior.add(trunk);
+ const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.35,1),leafMats[(Math.abs(x/11))%3|0]);crown.position.set(x,1.8,11);crown.scale.set(1,1.25,1);crown.castShadow=true;exterior.add(crown);
+}
+// Simple parked vehicles, kept as grouped low-poly props.
+function parkedCar(x,z,color){
+ const g=new THREE.Group();const paint=new THREE.MeshStandardMaterial({color,metalness:.28,roughness:.42});
+ const base=new THREE.Mesh(new THREE.BoxGeometry(3.5,.8,1.65),paint);base.position.y=.65;base.castShadow=true;g.add(base);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.9,.75,1.35),new THREE.MeshStandardMaterial({color:0x263c4c,metalness:.35,roughness:.25}));cabin.position.set(-.15,1.35,0);cabin.castShadow=true;g.add(cabin);
+ for(const wx of [-1.1,1.1])for(const wz of [-.86,.86]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.18,12),lampMat);wheel.rotation.x=Math.PI/2;wheel.position.set(wx,.38,wz);g.add(wheel)}
+ g.position.set(x,-.25,z);exterior.add(g);
+}
+parkedCar(-25,22,0x9d3f38);parkedCar(25,22,0x315b8a);
+
+// Expanded streetscape detail: storefront canopy, sign band, lit windows, planters,
+// bollards, benches, bus-stop panel and layered neighboring shop facades.
+const facadeDark=new THREE.MeshStandardMaterial({color:0x18232d,metalness:.25,roughness:.55});
+const facadeLight=new THREE.MeshStandardMaterial({color:0xb7b3a8,roughness:.82});
+const warmGlass=new THREE.MeshStandardMaterial({color:0x8fc5d1,emissive:0x24434b,emissiveIntensity:.22,metalness:.18,roughness:.22});
+const signGold=new THREE.MeshStandardMaterial({color:0xd7ad62,metalness:.55,roughness:.3});
+extBox(24,.42,2.1,0,5.25,14.0,facadeDark);
+extBox(19,.16,.22,0,5.0,15.12,signGold);
+extBox(16,1.05,.18,0,4.25,13.02,facadeDark);
+const storeSign=new THREE.Mesh(new THREE.PlaneGeometry(13.5,.72),new THREE.MeshBasicMaterial({map:textTexture('CD STORE  •  MUSIC  •  GAMES','#18232d','#f2c66d')}));
+storeSign.position.set(0,4.28,12.91);exterior.add(storeSign);
+for(let x=-14;x<=14;x+=4){
+ extBox(.16,3.3,.18,x,1.5,12.98,facadeLight);
+ extBox(2.8,.12,.22,x,3.2,13.02,signGold);
+}
+for(let x of [-13,-9,9,13]){
+ const planter=extBox(2.2,.55,1.15,x,-.02,16.3,facadeDark);
+ const soil=extBox(1.95,.12,.95,x,.28,16.3,new THREE.MeshStandardMaterial({color:0x493a2a}));
+ for(let j=0;j<4;j++){
+  const shrub=new THREE.Mesh(new THREE.IcosahedronGeometry(.48,1),leafMats[j%leafMats.length]);
+  shrub.position.set(x- .65+j*.43,.72,16.3);shrub.scale.set(1,.85,1);exterior.add(shrub);
+ }
+}
+for(let x=-7;x<=7;x+=14){
+ for(let z of [18,21]){
+  const post=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.9,10),lampMat);post.position.set(x,.12,z);exterior.add(post);
+ }
+}
+function streetBench(x,z){
+ extBox(2.4,.16,.55,x,.35,z,new THREE.MeshStandardMaterial({color:0x76583f,roughness:.8}));
+ for(let dx of [-.9,.9])extBox(.12,.55,.45,x+dx,.08,z,facadeDark);
+ extBox(2.4,.65,.12,x,.68,z-.22,facadeDark);
+}
+streetBench(-19,15.8);streetBench(19,15.8);
+for(let x of [-5,5]){
+ const bollard=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.85,12),signGold);bollard.position.set(x,.02,13.9);exterior.add(bollard);
+}
+for(let i=0;i<5;i++){
+ const x=-38+i*19;
+ extBox(8,5.8,.18,x,2.55,7.62,warmGlass);
+ extBox(8,.18,.35,x,5.5,7.72,facadeDark);
+ extBox(8,.2,.35,x,-.05,7.72,facadeDark);
+}
+
+// Explicit frustum culling is enabled for static outdoor props. Three.js performs
+// per-object camera-frustum rejection before draw submission.
+exterior.traverse(o=>{if(o.isMesh){o.frustumCulled=true;o.matrixAutoUpdate=false;o.updateMatrix()}});
+
+// floor and building shell
+box(32,.35,26,0,-.25,0,mats.floor);box(32,6,.35,0,2.75,-13,mats.wall);box(.35,6,26,-16,2.75,0,mats.wall);box(.35,6,26,16,2.75,0,mats.wall);
+// Rebuilt storefront: glazed display bays, framed automatic sliding doors and a clear central opening.
+box(10,3,.16,-11,1.5,12.85,mats.glass);box(10,3,.16,11,1.5,12.85,mats.glass);
+for(const x of [-16,-6,6,16])box(.2,3.2,.28,x,1.6,12.82,mats.metal);
+box(12,.22,.32,0,3.12,12.82,mats.metal);
+box(.12,2.85,.12,-5.72,1.43,12.78,mats.glass);
+box(.12,2.85,.12,5.72,1.43,12.78,mats.glass);
+box(.12,2.8,.16,0,1.4,12.7,signGold);
+box(7,.12,.55,0,.05,13.2,mats.dark);
+box(6.7,.035,.12,0,.12,13.2,mats.green);
+for(const x of [-3.1,3.1])box(.12,3,.16,x,1.5,12.72,mats.metal);
+box(32,.2,.35,0,5.75,-13,mats.dark);
+box(24,.2,.35,0,5.75,-9.5,mats.dark); // rear fascia
+// ceiling beams, lighting
+for(let x=-9;x<=9;x+=6){box(.16,.22,18,x,5.2,0,mats.metal);let l=new THREE.PointLight(0xffe8c7,38,13);l.position.set(x,4.8,0);scene.add(l)}
+// front entry threshold and glass frontage
+// Interior display glazing remains on the side wings; the central door path stays unobstructed.
+label('PLAY • WATCH • REPEAT',8.4,1.45,0,4.45,-9.28);
+// floor zones
+box(8,.04,5,-7,-.04,-6.5,new THREE.MeshStandardMaterial({color:0x273b4c}));box(8,.04,5,7,-.04,-6.5,new THREE.MeshStandardMaterial({color:0x343044}));
+label('MOVIES',4,1.1,-7,3.1,-9.25);label('GAMES',4,1.1,7,3.1,-9.25);
+// shelving system with cases
+const caseMats=[0x4a88b8,0xb95763,0x5d9d7c,0xc39a52,0x806bb5,0x4e9caa,0xc57d43].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.48}));
+function shelf(x,z,rows=3,cols=8){box(5,.18,.85,x, .25,z,mats.wood);box(5,.18,.85,x,2.45,z,mats.wood);box(.15,2.3,.8,x-2.45,1.35,z,mats.wood);box(.15,2.3,.8,x+2.45,1.35,z,mats.wood);for(let r=0;r<rows;r++){let y=.65+r*.58;box(4.9,.1,.8,x,y,z,mats.wood);for(let c=0;c<cols;c++){let cover=box(.31,.43,.08,x-2.1+c*.6,y+.27,z+.02,caseMats[(c+r*3+Math.round(x))%caseMats.length]);cover.rotation.y=(c%2?-.04:.04)}}}
+shelf(-7,-5.5);shelf(7,-5.5);shelf(-7,1.2,2,8);shelf(7,1.2,2,8);
+// counter + POS
+box(4,.95,1.35,0,.48,5.1,mats.wood);box(4.1,.12,1.4,0,1.02,5.1,mats.dark);box(.7,.48,.16,-.8,1.34,4.75,mats.dark);box(.58,.35,.05,-.8,1.37,4.65,mats.green);
+// checkout display products
+for(let i=0;i<5;i++)box(.28,.42,.1,-1.5+i*.65,1.3,5.55,caseMats[i]);
+// Open stockroom zone: remove solid partition walls entirely. Define the rear-right
+// stock area with low shelving, floor markings and a header sign so the shop stays visible.
+box(3.4,.08,4.4,11.1,.035,-5.9,mats.metal);
+box(2.5,.12,.65,11.35,.35,-7.55,mats.wood);
+box(2.5,.12,.65,11.35,1.05,-7.55,mats.wood);
+for(let i=0;i<5;i++){
+ const item=box(.3,.42,.42,10.35+(i%4)*.62,.68+Math.floor(i/4)*.7,-7.55,caseMats[i]);
+ item.rotation.y=(i%2)*.05;
+}
+label('STOCKROOM',2.2,.62,11.2,1.65,-8.35);
+// Visible interior art pass: branded feature wall, framed posters, wall trims, ceiling fixtures and floor details.
+const trimMat=new THREE.MeshStandardMaterial({color:0x111b25,metalness:.35,roughness:.55});
+const accentMat=new THREE.MeshStandardMaterial({color:0x0d2731,roughness:.72});
+const posterMats=[0x9d3947,0x285d87,0x6b4c91,0xc18a3e].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.8}));
+function wallPoster(x,y,z,mat,rotY=0){
+ const frame=new THREE.Mesh(new THREE.BoxGeometry(1.35,1.9,.09),trimMat);frame.position.set(x,y,z);frame.rotation.y=rotY;scene.add(frame);
+ const art=new THREE.Mesh(new THREE.PlaneGeometry(1.17,1.68),new THREE.MeshStandardMaterial({color:mat.color,roughness:.75}));art.position.set(x,y,z+.055);art.rotation.y=rotY;scene.add(art);
+ const stripe=new THREE.Mesh(new THREE.PlaneGeometry(.82,.11),new THREE.MeshBasicMaterial({color:0xe8d6ae}));stripe.position.set(x,y-.55,z+.062);stripe.rotation.y=rotY;scene.add(stripe);
+}
+for(let i=0;i<4;i++)wallPoster(-9+i*2.1,3.45,-9.27,posterMats[i]);
+for(let i=0;i<3;i++)wallPoster(-11.27,3.25,-5.5+i*4,posterMats[(i+1)%4],Math.PI/2);
+for(let i=0;i<3;i++)wallPoster(11.27,3.25,-5.5+i*4,posterMats[(i+2)%4],-Math.PI/2);
+// Wall skirting and metallic vertical feature strips.
+box(23.4,.22,.12,0,.12,-9.24,trimMat);
+box(.12,.22,18.4,-11.72,.12,0,trimMat);
+box(.12,.22,18.4,11.72,.12,0,trimMat);
+for(let x=-10;x<=10;x+=5){box(.08,4.8,.08,x,2.7,-9.24,mats.metal)}
+// Brand feature panel above the rear display.
+box(8,.42,.16,0,5.35,-9.23,accentMat);
+label('CD STORE  •  MOVIES  •  GAMES',7.2,.3,0,5.35,-9.12);
+// Suspended linear LED fixtures with emissive diffusers.
+const ledMat=new THREE.MeshStandardMaterial({color:0xfff1cf,emissive:0xffdca0,emissiveIntensity:1.5});
+for(let x=-8;x<=8;x+=8){
+ box(.12,.08,9,x,5.02,-1,trimMat);
+ box(.32,.09,7.5,x,4.96,-1,ledMat);
+}
+// Branded entrance mat and colored floor wayfinding strips.
+box(5,.035,1.25,0,-.055,8.05,trimMat);
+box(4.65,.018,.06,0,-.032,7.5,mats.green);
+box(.08,.02,4,-2.45,-.025,0,posterMats[1]);
+box(.08,.02,4,2.45,-.025,0,posterMats[0]);
+
+
+// Interior detail pass: illuminated product bays, end-cap displays, ceiling panels,
+// wall-mounted screens, listening/demo island, plants and practical accent lighting.
+const screenMat=new THREE.MeshBasicMaterial({color:0x142b3b});
+const neonMat=new THREE.MeshStandardMaterial({color:0x58d6b0,emissive:0x1b9d75,emissiveIntensity:1.05,roughness:.3});
+for(let x of [-12,12]){
+ box(.12,4.8,.12,x,2.7,0,trimMat);
+}
+for(let x of [-11,0,11]){
+ box(3.8,.12,2.1,x,5.05,-2.8,trimMat);
+ box(3.45,.045,1.75,x,4.98,-2.8,ledMat);
+}
+for(let x of [-12,12]){
+ box(2.8,1.65,.12,x,4.1,-9.12,screenMat);
+ box(2.55,1.38,.035,x,4.1,-9.04,posterMats[x>0?1:2]);
+}
+for(let x of [-12,12]){
+ const plantPot=cyl(.38,.48,.65,x,.25,7.0,mats.dark);
+ const foliage=new THREE.Mesh(new THREE.IcosahedronGeometry(.85,1),leafMats[1]);foliage.position.set(x,1.2,7);foliage.scale.set(.8,1.3,.8);foliage.castShadow=true;scene.add(foliage);
+}
+function displayIsland(x,z,color){
+ box(2.8,.85,1.35,x,.43,z,mats.dark);
+ box(2.9,.12,1.42,x,.91,z,signGold);
+ for(let i=0;i<4;i++){
+  box(.42,.48,.62,x-1.0+i*.66,1.2,z,caseMats[(i+2)%caseMats.length]);
+ }
+ box(2.35,.06,.08,x,1.5,z-.48,neonMat);
+}
+displayIsland(-1.8,-2.5,0x4b8caa);displayIsland(1.8,-2.5,0x4b8caa);
+// Keep the storefront opening visually clear: no decorative posts across the entrance.
+
+// Physical collision map: player uses a circular body against static rectangular obstacles.
+const solidRects=[
+ {x:-7,z:-5.5,w:5.25,d:1.05},{x:7,z:-5.5,w:5.25,d:1.05},
+ {x:-7,z:1.2,w:5.25,d:1.05},{x:7,z:1.2,w:5.25,d:1.05},
+ {x:0,z:5.1,w:4.25,d:1.6},
+ {x:-7,z:9.35,w:8,d:.3},{x:7,z:9.35,w:8,d:.3},
+ {x:0,z:-12.8,w:32,d:.4},{x:-11,z:12.8,w:10,d:.4},{x:11,z:12.8,w:10,d:.4},
+ {x:-15.8,z:0,w:.4,d:26},{x:15.8,z:0,w:.4,d:26},
+ 
+ {x:11.35,z:-7.55,w:2.5,d:.8}
+];
+const PLAYER_RADIUS=.38;
+const CUSTOMER_RADIUS=.31;
+function collidesAt(x,z){for(const r of solidRects){const px=THREE.MathUtils.clamp(x,r.x-r.w/2,r.x+r.w/2),pz=THREE.MathUtils.clamp(z,r.z-r.d/2,r.z+r.d/2);if((x-px)*(x-px)+(z-pz)*(z-pz)<PLAYER_RADIUS*PLAYER_RADIUS)return true;}return false;}
+function collidesEntityAt(x,z,radius){
+ for(const r of solidRects){
+  const px=THREE.MathUtils.clamp(x,r.x-r.w/2,r.x+r.w/2),pz=THREE.MathUtils.clamp(z,r.z-r.d/2,r.z+r.d/2);
+  if((x-px)*(x-px)+(z-pz)*(z-pz)<radius*radius)return true;
+ }
+ return false;
+}
+function moveEntity(entity,dx,dz,radius){
+ const nx=entity.position.x+dx,nz=entity.position.z+dz;
+ if(!collidesEntityAt(nx,entity.position.z,radius))entity.position.x=nx;
+ if(!collidesEntityAt(entity.position.x,nz,radius))entity.position.z=nz;
+ entity.position.x=THREE.MathUtils.clamp(entity.position.x,-46+radius,46-radius);
+ entity.position.z=THREE.MathUtils.clamp(entity.position.z,-12+radius,48-radius);
+}
+function movePlayer(dx,dz){moveEntity(player,dx,dz,PLAYER_RADIUS);}
+// interactable zones
+const interactables=[{name:'Checkout counter',pos:new THREE.Vector3(0,0,3.65),type:'counter'},{name:'Movie section',pos:new THREE.Vector3(-7,0,-2.7),type:'movies'},{name:'Gaming section',pos:new THREE.Vector3(7,0,-2.7),type:'games'},{name:'Stockroom',pos:new THREE.Vector3(9.1,0,-5.9),type:'stock'}];
+// Stable mobile renderer: keep PBR texture maps and soft shadow maps enabled.
+// SSAO and planar reflections are disabled temporarily until a mobile-safe pipeline is added.
+// Character rig factory: modular stylized humans with pivoted limbs for animation.
+function makeHumanoid(options={}){
+ const g=new THREE.Group();
+ const skin=new THREE.MeshStandardMaterial({color:options.skin||0xb98268,roughness:.82});
+ const shirt=new THREE.MeshStandardMaterial({color:options.shirt||0x176b58,roughness:.78});
+ const pants=new THREE.MeshStandardMaterial({color:options.pants||0x263342,roughness:.86});
+ const shoes=new THREE.MeshStandardMaterial({color:0x171b20,roughness:.72});
+ const hairMat=new THREE.MeshStandardMaterial({color:options.hair||0x17191d,roughness:.92});
+ const add=(parent,geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
+ add(g,new THREE.CapsuleGeometry(.31,.48,5,10),shirt,0,1.02,0);
+ add(g,new THREE.BoxGeometry(.5,.12,.34),new THREE.MeshStandardMaterial({color:0xd9d5c9,roughness:.8}),0,1.08,.015);
+ add(g,new THREE.CylinderGeometry(.09,.1,.16,10),skin,0,1.55,0);
+ add(g,new THREE.SphereGeometry(.235,18,14),skin,0,1.79,0);
+ add(g,new THREE.SphereGeometry(.242,18,10,0,Math.PI*2,0,Math.PI*.57),hairMat,0,1.87,0);
+ add(g,new THREE.BoxGeometry(.08,.055,.09),skin,0,1.77,.22);
+ const arms=[],legs=[];
+ for(const side of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(side*.36,1.3,0);g.add(arm);
+  add(arm,new THREE.CapsuleGeometry(.095,.43,4,8),shirt,0,-.25,0);
+  add(arm,new THREE.SphereGeometry(.095,10,8),skin,0,-.52,0);arms.push(arm);
+  const leg=new THREE.Group();leg.position.set(side*.16,.77,0);g.add(leg);
+  add(leg,new THREE.CapsuleGeometry(.135,.48,4,8),pants,0,-.27,0);
+  add(leg,new THREE.BoxGeometry(.23,.13,.39),shoes,0,-.57,-.075);legs.push(leg);
+ }
+ return {group:g,rig:{arms,legs},phase:Math.random()*Math.PI*2};
+}
+const playerModel=makeHumanoid({shirt:0x176b58,pants:0x263342});
+const player=playerModel.group;player.userData.rig=playerModel.rig;
+player.position.set(0,0,7);player.rotation.y=Math.PI;scene.add(player);
+// Customer NPCs: customers queue outside and follow a complete shopping journey.
+const customers=[];
+function makeCustomer(x,z,color){
+ const model=makeHumanoid({shirt:color,skin:[0xa66f55,0xc18a6d,0x8f604c][customers.length%3],hair:[0x17191d,0x34251e,0x282b30][customers.length%3],pants:[0x303a4a,0x51443a,0x263d36][customers.length%3]});
+ const g=model.group;g.scale.setScalar(.92);g.position.set(x,0,z);scene.add(g);
+ customers.push({g,rig:model.rig,phase:model.phase,goal:new THREE.Vector3(x,0,z),state:"waiting",wait:0,product:"movie",paid:false});
+}
+makeCustomer(-2,16,0x608ab0);makeCustomer(0,17.5,0xb16c82);makeCustomer(2,16,0x9a9b61);
+let cash=25000,day=1,open=false,visitors=0,stockMovies=24,stockGames=16,moviePrice=299,gamePrice=1499,revenue=0,assistant=false,near=null,stockCollected=false,servedToday=0,pendingDeliveries=[];
+const money=n=>'₹'+Math.round(n).toLocaleString('en-IN');const $=id=>document.getElementById(id);
+function hud(){$('cash').textContent=money(cash);$('day').textContent=String(day).padStart(2,'0');$('storeStatus').textContent=open?'OPEN':'CLOSED';$('visitors').textContent=visitors}
+let toastTimer;function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.display='none',1900)}
+function panel(title,desc,buttons){$('panelTitle').textContent=title;$('panelText').textContent=desc;let a=$('panelActions');a.innerHTML='';for(let b of buttons){let el=document.createElement('button');el.textContent=b.label;el.className=b.primary?'primary':'';el.onclick=()=>{b.action();$('panel').style.display='none'};a.append(el)}$('panel').style.display='block'}
+function closePanel(){$('panel').style.display='none'}
+function interact(){if(!near){toast('Move closer to a counter, section or stockroom.');return}if(near.type==='counter'){panel('Checkout counter',open?'The shop is trading. Close the day when you are ready.':'Open your store to welcome customers and start sales.',[{label:open?'Store is open':'Open store',primary:true,action:()=>{if(!open){open=true;visitors=0;toast('Doors open! Customers are arriving.');$('objectiveText').textContent='Customers are shopping. Watch stock and close the day at the checkout.';hud();spawnCustomer()}}},{label:'Close day',action:()=>{if(open){open=false;day++;const earned=revenue;cash+=earned;revenue=0;dayExpenses=assistant?500:0;if(assistant){cash-=500;toast('Day closed. Sales: '+money(earned)+' · Assistant wages: ₹500.');}else toast('Day closed. Revenue added: '+money(earned));servedToday=0;hud();saveGame();$('objectiveText').textContent='New day. Restock from the stockroom and open again.'}else toast('The store is already closed.')}}])}
+if(near.type==='movies'||near.type==='games'){let movie=near.type==='movies';panel(movie?'Movie Blu-ray section':'Video game section',movie?stockMovies+' units on shelves. Selling price: '+money(moviePrice)+'.':' '+stockGames+' units on shelves. Selling price: '+money(gamePrice)+'.',[{label:'Change price −₹50',action:()=>{if(movie)moviePrice=Math.max(149,moviePrice-50);else gamePrice=Math.max(499,gamePrice-50);toast('Price adjusted lower.')}} ,{label:'Change price +₹50',primary:true,action:()=>{if(movie)moviePrice+=50;else gamePrice+=50;toast('Price adjusted higher.')}}])}
+if(near.type==='stock'){panel('Stockroom & deliveries','Movies: '+stockMovies+' · Games: '+stockGames+' · Deliveries in transit: '+pendingDeliveries.length,[{label:'Order movies +12 · ₹1,800',primary:true,action:()=>orderDelivery('movies')},{label:'Order games +6 · ₹4,800',action:()=>orderDelivery('games')},{label:'Close',action:()=>{}}])}}
+function orderDelivery(kind){
+ const game=kind==='games',cost=game?4800:1800,qty=game?6:12;
+ if(cash<cost){toast('Not enough cash to place this order.');return}
+ cash-=cost;pendingDeliveries.push({kind,qty,remaining:assistant?5:10});
+ const crate=makeCrate(9.8+deliveryProps.length*.95,15.2);deliveryProps.push(crate);
+ hud();refreshManagement();toast((game?'Game':'Movie')+' delivery ordered. ETA '+(assistant?'5':'10')+' seconds.');
+}
+function managementPanel(){
+ const deliveries=pendingDeliveries.length;
+ panel('Store management','Cash '+money(cash)+' · Sales pending '+money(revenue)+' · Stock: '+stockMovies+' movies / '+stockGames+' games · Deliveries: '+deliveries,[{label:'Order movies · ₹1,800',primary:true,action:()=>orderDelivery('movies')},{label:'Order games · ₹4,800',action:()=>orderDelivery('games')},{label:assistant?'Assistant hired':'Hire assistant · ₹3,000',action:()=>{if(assistant){toast('Your assistant is already hired.');return}if(cash<3000){toast('Not enough cash.');return}cash-=3000;assistant=true;hud();toast('Assistant hired. Deliveries now arrive faster.')}},{label:'Close',action:()=>{}}]);
+}
+function updateDeliveries(dt){
+ for(let i=pendingDeliveries.length-1;i>=0;i--){
+  const d=pendingDeliveries[i];d.remaining-=dt;
+  if(d.remaining<=0){
+   if(d.kind==='games')stockGames+=d.qty;else stockMovies+=d.qty;
+   pendingDeliveries.splice(i,1);stockCollected=true;
+   if(deliveryProps.length){const crate=deliveryProps.shift();scene.remove(crate)}
+   toast(d.qty+' '+(d.kind==='games'?'games':'movies')+' delivered to stockroom.');hud();refreshManagement();
+  }
+ }
+}
+
+// Persistent tycoon state and visible business systems.
+let storeLevel=1,dayExpenses=0,allTimeSales=0,employee=null,deliveryProps=[],shelfProductMeshes=[];
+const SAVE_KEY='cd-store-tycoon-save-v3';
+globalThis.__cdTycoonState={cash,day,open,visitors,stockMovies,stockGames,moviePrice,gamePrice,revenue,assistant,servedToday,storeLevel,dayExpenses,allTimeSales};
+function saveGame(){
+ const data={version:3,cash,day,open,visitors,stockMovies,stockGames,moviePrice,gamePrice,revenue,assistant,servedToday,storeLevel,dayExpenses,allTimeSales};
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify(data));toast('Game saved on this device.');return true}catch(e){toast('Save unavailable in this browser.');return false}
+}
+function loadGame(){
+ try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;const d=JSON.parse(raw);if(!d||d.version===0)return false;
+  for(const k of ['cash','day','open','visitors','stockMovies','stockGames','moviePrice','gamePrice','revenue','assistant','servedToday','storeLevel','dayExpenses','allTimeSales'])if(d[k]!==undefined)globalThis.__cdTycoonState[k]=d[k];
+  cash=globalThis.__cdTycoonState.cash;day=globalThis.__cdTycoonState.day;open=globalThis.__cdTycoonState.open;visitors=globalThis.__cdTycoonState.visitors;stockMovies=globalThis.__cdTycoonState.stockMovies;stockGames=globalThis.__cdTycoonState.stockGames;moviePrice=globalThis.__cdTycoonState.moviePrice;gamePrice=globalThis.__cdTycoonState.gamePrice;revenue=globalThis.__cdTycoonState.revenue;assistant=globalThis.__cdTycoonState.assistant;servedToday=globalThis.__cdTycoonState.servedToday;storeLevel=globalThis.__cdTycoonState.storeLevel;dayExpenses=globalThis.__cdTycoonState.dayExpenses;allTimeSales=globalThis.__cdTycoonState.allTimeSales;return true;
+ }catch(e){return false}
+}
+function makeCrate(x,z){
+ const g=new THREE.Group(),wood=new THREE.MeshStandardMaterial({color:0x9a7047,roughness:.9}),band=new THREE.MeshStandardMaterial({color:0x394b59,metalness:.45,roughness:.5});
+ const base=new THREE.Mesh(new THREE.BoxGeometry(.8,.62,.72),wood);base.position.y=.31;base.castShadow=true;base.receiveShadow=true;g.add(base);
+ for(let y of [.12,.5]){const strip=new THREE.Mesh(new THREE.BoxGeometry(.84,.055,.76),band);strip.position.y=y;g.add(strip)}
+ g.position.set(x,0,z);scene.add(g);return g;
+}
+function makeEmployee(){
+ if(employee)return;
+ const model=makeHumanoid({shirt:0x263e73,skin:0xb98268,hair:0x17191d,pants:0x202a38});
+ employee={g:model.group,rig:model.rig,phase:model.phase,goal:new THREE.Vector3(9.2,0,-5.9),task:'stockroom'};
+ employee.g.scale.setScalar(.95);employee.g.position.set(9.2,0,-5.9);scene.add(employee.g);
+}
+function refreshManagement(){
+ $('mgDay').textContent='Day '+String(day).padStart(2,'0')+' · '+(open?'Store open':'Store closed');
+ $('mgFinance').textContent='Cash: '+money(cash)+' · Today sales: '+money(revenue)+' · Lifetime sales: '+money(allTimeSales)+' · Expenses today: '+money(dayExpenses);
+ $('mgInventory').textContent='Movies: '+stockMovies+' units · Games: '+stockGames+' units · Deliveries in transit: '+pendingDeliveries.length+' · Prices: '+money(moviePrice)+' / '+money(gamePrice);
+ $('mgStaff').textContent=assistant?'1 assistant employed · Daily wages ₹500 · Helps receive stock.':'No employees. Hire an assistant to reduce delivery time and support stock handling.';
+ $('mgUpgrade').textContent='Store level '+storeLevel+' · Each upgrade increases customer traffic and improves store reputation.';
+ $('mgReport').textContent='Visitors: '+visitors+' · Customers served: '+servedToday+' · Revenue: '+money(revenue)+' · Stock remaining: '+(stockMovies+stockGames)+' units.';
+ $('mgHire').disabled=assistant||cash<3000;$('mgUpgradeBtn').disabled=cash<8000||storeLevel>=5;
+ $('mgMovie').disabled=cash<1800;$('mgGames').disabled=cash<4800;
+}
+function showManagement(){refreshManagement();$('management').style.display='block';}
+function hideManagement(){$('management').style.display='none';}
+function hireAssistant(){
+ if(assistant){toast('Assistant already hired.');return}
+ if(cash<3000){toast('Not enough cash to hire staff.');return}
+ cash-=3000;assistant=true;makeEmployee();hud();refreshManagement();toast('Assistant hired. Daily wages: ₹500.');
+}
+function upgradeStore(){
+ if(storeLevel>=5){toast('Maximum store level reached.');return}
+ if(cash<8000){toast('Not enough cash for this upgrade.');return}
+ cash-=8000;storeLevel++;
+ const boost=new THREE.PointLight(0xffd58a,8,8);boost.position.set((storeLevel-3)*2,3.8,-1);scene.add(boost);
+ toast('Store upgraded to level '+storeLevel+'. Customer demand increased.');hud();refreshManagement();saveGame();
+}
+
+function spawnCustomer(){
+ if(!open)return;
+ const c=customers.find(v=>v.state==="waiting"||v.state==="exiting");
+ if(!c)return;
+ c.state="entering";c.paid=false;c.product=Math.random()<.48?"game":"movie";
+ c.goal.set((Math.random()-.5)*1.2,0,7.5);
+ visitors++;hud();refreshManagement();
+}
+function customerBuy(c){
+ if(c.paid)return;
+ const game=c.product==="game";
+ if(game&&stockGames>0){stockGames--;revenue+=gamePrice;allTimeSales+=gamePrice;c.paid=true;toast("Game purchased · "+money(gamePrice));}
+ else if(!game&&stockMovies>0){stockMovies--;revenue+=moviePrice;allTimeSales+=moviePrice;c.paid=true;toast("Movie purchased · "+money(moviePrice));}
+ else if(stockMovies>0){stockMovies--;revenue+=moviePrice;allTimeSales+=moviePrice;c.paid=true;c.product="movie";toast("Customer chose an available movie.");}
+ else if(stockGames>0){stockGames--;revenue+=gamePrice;allTimeSales+=gamePrice;c.paid=true;c.product="game";toast("Customer chose an available game.");}
+ else{toast("Customer left — shelves are empty.");c.paid=true;}
+ hud();refreshManagement();
+}
+function finishCustomer(c){
+ c.state="waiting";c.goal.set(c.g.position.x,0,16+Math.random()*2);c.wait=1.5+Math.random()*2;
+}
+// movement, third-person follow camera
+const keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact();if(e.key.toLowerCase()==='q'){if($('management').style.display==='block')hideManagement();else showManagement()}if(e.key==='Escape'){closePanel();if(paused)resumeGame();else pauseGame()}});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let joy={x:0,y:0},joyEl=$('joystick'),stick=$('stick'),joyActive=false;joyEl.addEventListener('pointerdown',e=>{joyActive=true;joyEl.setPointerCapture(e.pointerId);moveJoy(e)});joyEl.addEventListener('pointermove',e=>{if(joyActive)moveJoy(e)});function moveJoy(e){let r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=34;if(len>max){dx=dx/len*max;dy=dy/len*max}joy.x=dx/max;joy.y=dy/max;stick.style.transform=`translate(${dx}px,${dy}px)`}function endJoy(){joyActive=false;joy.x=joy.y=0;stick.style.transform='translate(0,0)'}joyEl.addEventListener('pointerup',endJoy);joyEl.addEventListener('pointercancel',endJoy);$('touchInteract').onclick=interact;
+let camDrag=false,last={x:0,y:0};
+renderer.domElement.addEventListener('pointerdown',e=>{if(paused)return;
+ if((e.pointerType==='mouse'&&e.button===2)||(e.pointerType!=='mouse'&&e.clientX>innerWidth*.42)){
+  camDrag=true;last={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId);
+ }
+});
+renderer.domElement.addEventListener('pointermove',e=>{
+ if(camDrag&&!paused){cameraYaw-= (e.clientX-last.x)*.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch+(e.clientY-last.y)*.004,-.05,.62);last={x:e.clientX,y:e.clientY}}
+});
+renderer.domElement.addEventListener('pointerup',()=>camDrag=false);
+renderer.domElement.addEventListener('pointercancel',()=>camDrag=false);
+renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+renderer.domElement.addEventListener('wheel',e=>{cameraDistance=THREE.MathUtils.clamp(cameraDistance+(e.deltaY>0?.35:-.35),3.6,7.5)});
+// Lightweight visibility manager: native frustum culling stays enabled; distance culling
+// removes far exterior props, while room-zone culling hides outdoor props only when the
+// camera is deep inside the shop. This avoids pretending WebGLRenderer has hardware occlusion queries.
+let cullTick=0;
+function updateVisibility(){
+ const cameraInside=player.position.z<7.8 && player.position.z>-8.8 && Math.abs(player.position.x)<11.1;
+ exterior.visible=!cameraInside || player.position.z>6.5 || Math.abs(player.position.x)>10.5;
+ exterior.traverse(o=>{
+  if(!o.isMesh)return;
+  o.frustumCulled=true;
+  if(o.geometry && o.geometry.boundingSphere===null)o.geometry.computeBoundingSphere();
+  const center=new THREE.Vector3();o.getWorldPosition(center);
+  o.userData._rangeVisible=center.distanceToSquared(camera.position)<3600;
+  o.visible=o.userData._rangeVisible;
+ });
+}
+let paused=false,firstFrameRendered=false;
+function keysClear(){for(const k in keys)keys[k]=false;camDrag=false}
+function pauseGame(){if(paused)return;paused=true;joy.x=joy.y=0;endJoy();keysClear();$('pauseOverlay').style.display='flex';}
+function resumeGame(){if(!paused)return;paused=false;$('pauseOverlay').style.display='none';clock.getDelta();}
+$('manageToggle').addEventListener('click',showManagement);
+$('mgClose').addEventListener('click',hideManagement);
+$('mgSave').addEventListener('click',saveGame);
+$('mgOpen').addEventListener('click',()=>{hideManagement();const item=interactables.find(v=>v.type==='counter');near=item;interact()});
+$('mgMovie').addEventListener('click',()=>{orderDelivery('movies');refreshManagement()});
+$('mgGames').addEventListener('click',()=>{orderDelivery('games');refreshManagement()});
+$('mgHire').addEventListener('click',hireAssistant);
+$('mgUpgradeBtn').addEventListener('click',upgradeStore);
+$('pauseToggle').addEventListener('click',pauseGame);
+$('resumeGame').addEventListener('click',resumeGame);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
+window.addEventListener('blur',()=>{keysClear();endJoy()});
+let fpsFrames=0,fpsElapsed=0,fpsLowTime=0,fpsHighTime=0,adaptiveLow=false;
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);let rawDt=Math.min(clock.getDelta(),.04),dt=paused?0:rawDt;
+ if(!paused){fpsFrames++;fpsElapsed+=rawDt;if(fpsElapsed>=1){const fps=Math.round(fpsFrames/fpsElapsed);$('fps').textContent=String(fps);
+  if(fps<28){fpsLowTime+=fpsElapsed;fpsHighTime=0}else if(fps>48){fpsHighTime+=fpsElapsed;fpsLowTime=0}else{fpsLowTime=0;fpsHighTime=0}
+  if(fpsLowTime>=3&&!adaptiveLow){adaptiveLow=true;renderer.shadowMap.enabled=false;renderer.setPixelRatio(1);toast('Performance mode enabled.')}
+  if(fpsHighTime>=10&&adaptiveLow){adaptiveLow=false;renderer.shadowMap.enabled=true;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));toast('Graphics quality restored.')}
+  fpsFrames=0;fpsElapsed=0;
+ }}
+if(!paused)updateDeliveries(dt);
+let sx=paused?0:(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
+let sy=paused?0:(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;
+let forwardX=-Math.sin(cameraYaw),forwardZ=-Math.cos(cameraYaw),rightX=Math.cos(cameraYaw),rightZ=-Math.sin(cameraYaw);
+let ix=rightX*sx+forwardX*(-sy),iz=rightZ*sx+forwardZ*(-sy);
+let len=Math.hypot(ix,iz);if(len>.08){ix/=Math.max(1,len);iz/=Math.max(1,len);movePlayer(ix*4.1*dt,iz*4.1*dt);player.rotation.y=Math.atan2(ix,iz)}const moving=len>.08&&!paused;const gait=moving?Math.sin(performance.now()*.012)*.62:Math.sin(performance.now()*.002)*.025;const pr=player.userData.rig;pr.legs[0].rotation.x=gait;pr.legs[1].rotation.x=-gait;pr.arms[0].rotation.x=-gait*.72;pr.arms[1].rotation.x=gait*.72;player.position.y=moving?Math.abs(Math.sin(performance.now()*.024))*.035:0;player.position.x=THREE.MathUtils.clamp(player.position.x,-46,46);player.position.z=THREE.MathUtils.clamp(player.position.z,-12.0,48);
+let nearest=null,dist=99;for(let item of interactables){let d=player.position.distanceTo(item.pos);if(d<2.2&&d<dist){nearest=item;dist=d}}near=nearest;$('touchInteract').style.opacity=near?'1':'.45';
+if(!paused)for(let i=0;i<customers.length;i++){
+ const c=customers[i];c.wait-=dt;
+ if(open&&c.state==="waiting"&&c.wait<=0&&customers.some(v=>v.state==="entering"||v.state==="browsing"||v.state==="checkout")===false&&Math.random()<dt*.12)spawnCustomer();
+ if(c.state==="entering"&&c.g.position.distanceTo(c.goal)<.48){c.state="browsing";c.goal.set(c.product==="game"?7:-7,0,-2.5);c.wait=2.2;}
+ else if(c.state==="browsing"&&c.g.position.distanceTo(c.goal)<.55&&c.wait<=0){c.state="checkout";c.goal.set(0,0,3.65);c.wait=0;}
+ else if(c.state==="checkout"&&c.g.position.distanceTo(c.goal)<.55){customerBuy(c);c.state="exiting";c.goal.set(0,0,16.5);c.wait=0;}
+ else if(c.state==="exiting"&&c.g.position.distanceTo(c.goal)<.65){servedToday++;finishCustomer(c);}
+ const v=c.goal.clone().sub(c.g.position);let walk=false;
+ if(v.length()>.2&&c.state!=="waiting"){
+  v.normalize();const step=dt*.92,before=c.g.position.clone();
+  moveEntity(c.g,v.x*step,v.z*step,CUSTOMER_RADIUS);
+  if(c.g.position.distanceToSquared(before)<.00001){
+   const sideA=new THREE.Vector3(-v.z,0,v.x),sideB=sideA.clone().negate();
+   for(const side of [sideA,sideB]){moveEntity(c.g,side.x*step,side.z*step,CUSTOMER_RADIUS);if(c.g.position.distanceToSquared(before)>.00001)break;}
+  }
+  for(let j=0;j<i;j++){const delta=c.g.position.clone().sub(customers[j].g.position);if(delta.length()<.68){delta.y=0;delta.normalize();moveEntity(c.g,delta.x*.035,delta.z*.035,CUSTOMER_RADIUS);}}
+  c.g.rotation.y=Math.atan2(v.x,v.z);walk=true;
+ }
+ const swing=walk?Math.sin(performance.now()*.009+c.phase)*.48:Math.sin(performance.now()*.0018+c.phase)*.025;
+ c.rig.legs[0].rotation.x=swing;c.rig.legs[1].rotation.x=-swing;c.rig.arms[0].rotation.x=-swing*.7;c.rig.arms[1].rotation.x=swing*.7;
+ c.g.position.y=walk?Math.abs(Math.sin(performance.now()*.018+c.phase))*.025:0;
+}
+const followDist=cameraDistance;
+const desired=new THREE.Vector3(
+ player.position.x+Math.sin(cameraYaw)*followDist,
+ player.position.y+2.25+cameraPitch*3,
+ player.position.z+Math.cos(cameraYaw)*followDist
+);
+target.set(player.position.x,player.position.y+1.15,player.position.z);
+const camOrigin=target.clone(),camVector=desired.clone().sub(camOrigin),camLength=camVector.length();
+const camRay=new THREE.Raycaster(camOrigin,camVector.clone().normalize(),.15,camLength);
+const camHits=camRay.intersectObjects(scene.children,true).filter(hit=>!player.children.includes(hit.object));
+const safeDesired=camHits.length?camOrigin.clone().addScaledVector(camVector.normalize(),Math.max(1.25,camHits[0].distance-.3)):desired;
+camera.position.lerp(safeDesired,1-Math.exp(-9*dt));
+camera.lookAt(target);if((cullTick++%8)===0)updateVisibility();renderer.render(scene,camera);if(!firstFrameRendered){firstFrameRendered=true;const el=document.getElementById('bootError');if(el)el.style.display='none'}}
+function resize(){
+ const w=Math.max(1,document.documentElement.clientWidth),h=Math.max(1,window.visualViewport?.height||document.documentElement.clientHeight);
+ renderer.setSize(w,h,false);camera.aspect=w/h;
+ camera.fov=w>h?68:62;camera.updateProjectionMatrix();
+}
+window.addEventListener('resize',resize,{passive:true});
+window.addEventListener('orientationchange',()=>setTimeout(resize,180),{passive:true});
+window.visualViewport?.addEventListener('resize',resize,{passive:true});
+screen.orientation?.addEventListener?.('change',()=>setTimeout(resize,180));
+const hadSave=loadGame();if(assistant)makeEmployee();if(hadSave)toast('Saved store loaded.');refreshManagement();setInterval(()=>{if(!paused)saveGame()},20000);resize();hud();animate();setTimeout(()=>{if(!firstFrameRendered)showBootError('The scene did not render a frame. Check Safari WebGL support or reload the page.')},7000);
+</script>
+</body></html>
