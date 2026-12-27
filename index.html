@@ -67,8 +67,31 @@ function proceduralTexture(kind){
  }
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;
 }
-const floorTex=proceduralTexture('floor');floorTex.repeat.set(4,3);
+const floorTex=proceduralTexture('floor');floorTex.repeat.set(5,4);
 const woodTex=proceduralTexture('wood');woodTex.repeat.set(2,1);
+function makeSurfaceMaps(seed=1){
+ const normalCanvas=document.createElement('canvas');normalCanvas.width=normalCanvas.height=256;
+ const roughCanvas=document.createElement('canvas');roughCanvas.width=roughCanvas.height=256;
+ const ng=normalCanvas.getContext('2d'),rg=roughCanvas.getContext('2d');
+ const nd=ng.createImageData(256,256),rd=rg.createImageData(256,256);
+ for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+  const i=(y*256+x)*4;
+  const noise=(Math.sin((x+seed)*.13)*Math.cos((y-seed)*.17)+Math.sin((x+y)*.07))*.5;
+  nd.data[i]=Math.round(128+noise*34);
+  nd.data[i+1]=Math.round(128+Math.cos(x*.11)*Math.sin(y*.09)*22);
+  nd.data[i+2]=250;nd.data[i+3]=255;
+  const rough=Math.round(178+noise*25);
+  rd.data[i]=rd.data[i+1]=rd.data[i+2]=rough;rd.data[i+3]=255;
+ }
+ ng.putImageData(nd,0,0);rg.putImageData(rd,0,0);
+ const normal=new THREE.CanvasTexture(normalCanvas),roughness=new THREE.CanvasTexture(roughCanvas);
+ normal.wrapS=normal.wrapT=roughness.wrapS=roughness.wrapT=THREE.RepeatWrapping;
+ normal.colorSpace=THREE.NoColorSpace;roughness.colorSpace=THREE.NoColorSpace;
+ normal.repeat.set(5,4);roughness.repeat.set(5,4);
+ return {normal,roughness};
+}
+const floorMaps=makeSurfaceMaps(5),woodMaps=makeSurfaceMaps(19);
+woodMaps.normal.repeat.set(2,1);woodMaps.roughness.repeat.set(2,1);
 const mats={floor:new THREE.MeshStandardMaterial({map:floorTex,normalMap:floorMaps.normal,normalScale:new THREE.Vector2(.42,.42),roughnessMap:floorMaps.roughness,roughness:.82}),wall:new THREE.MeshStandardMaterial({color:0x303e4c,roughness:.8}),dark:new THREE.MeshStandardMaterial({color:0x18222e,roughness:.75}),wood:new THREE.MeshStandardMaterial({map:woodTex,normalMap:woodMaps.normal,normalScale:new THREE.Vector2(.28,.28),roughnessMap:woodMaps.roughness,roughness:.72}),metal:new THREE.MeshStandardMaterial({color:0x536575,metalness:.65,roughness:.35}),glass:new THREE.MeshStandardMaterial({color:0x70b6c7,metalness:.25,roughness:.2,transparent:true,opacity:.38}),white:new THREE.MeshStandardMaterial({color:0xe8edf0,roughness:.45}),green:new THREE.MeshStandardMaterial({color:0x4fc99a,roughness:.5})};
 function box(w,h,d,x,y,z,mat,opts={}){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 function cyl(r1,r2,h,x,y,z,mat){let m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,16),mat);m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
