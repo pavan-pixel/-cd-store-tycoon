@@ -12,3 +12,6 @@ test('rejects stock purchase that exceeds available cash',()=>{const b=setup();c
 test('cannot open shop without stock',()=>{const b=setup();assert.equal(b.open().ok,false)});
 test('open shop sells an item and records gross profit',()=>{const b=setup();b.restock('music-cd',2);assert.equal(b.open().ok,true);const sale=b.sell();assert.ok(sale);assert.equal(b.state.inventory[0].stock,1);assert.equal(b.state.cash,5000-240+220);assert.equal(b.state.totalProfit,100);assert.equal(b.state.customersServed,1)});
 test('inventory and sales persist across instances',()=>{const b=setup();b.restock('movie-disc',3);const next=new StoreBusiness();assert.equal(next.state.inventory[1].stock,3);assert.equal(next.cash,4730)});
+
+test('selling price cannot fall below cost or exceed five times cost',()=>{const b=setup();assert.equal(b.setPrice('music-cd',100),false);assert.equal(b.setPrice('music-cd',1100),false);assert.equal(b.setPrice('music-cd',280),true);assert.equal(b.state.inventory[0].price,280)});
+test('closing a day reports performance and advances the day',()=>{const b=setup();b.restock('music-cd',2);b.open();b.sell();const report=b.close();assert.equal(report.day,1);assert.equal(report.customers,1);assert.equal(report.revenue,220);assert.equal(report.profit,100);assert.equal(b.state.day,2);assert.equal(b.state.opened,false)});
