@@ -27,5 +27,19 @@ export function buildHyderabadCity(T,scene,M,cube){
  function scooter(x,z,rot){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);for(const xx of [-.48,.48]){const w=new T.Mesh(new T.TorusGeometry(.25,.075,8,16),m.dark);w.rotation.y=Math.PI/2;w.position.set(xx,.28,0);g.add(w)}cube(g,.55,.42,1.05,0,.72,0,M(0x9c493a,.5,.2));cube(g,.45,.18,.55,0,1.02,-.05,m.dark);cube(g,.06,.65,.06,0,1.2,.48,m.metal)}scooter(-15,20,.15);scooter(15,20,-.15);
  function car(x,z,col){const g=new T.Group();g.position.set(x,0,z);scene.add(g);cube(g,2.05,.62,4.1,0,.72,0,M(col,.48,.2));cube(g,1.72,.72,2.05,0,1.34,-.18,m.glass);for(const xx of [-.95,.95])for(const zz of [-1.35,1.35]){const w=new T.Mesh(new T.CylinderGeometry(.34,.34,.18,16),m.dark);w.rotation.z=Math.PI/2;w.position.set(xx,.38,zz);g.add(w)}}car(-36,21,0x586b75);car(36,21,0x8d4b3d);
  for(let i=0;i<7;i++)cube(scene,12,12+(i%3)*5,10,-90+i*30,6,-48,M(i%2?0x737d7e:0x8b8b80));
- return {shop,door:doorPivot};
+ // Lightweight ambient traffic: two opposing lanes with pooled, shadow-free vehicles.
+ const traffic=[];
+ function trafficCar(x,z,colour,direction,speed){
+  const g=new T.Group();g.position.set(x,.02,z);g.rotation.y=direction>0?Math.PI:0;scene.add(g);
+  const body=new T.Mesh(new T.BoxGeometry(1.72,.48,3.35),M(colour,.55,.12));body.position.y=.62;g.add(body);
+  const cabin=new T.Mesh(new T.BoxGeometry(1.42,.55,1.65),m.glass);cabin.position.set(0,1.1,-.12);g.add(cabin);
+  const bumper=new T.Mesh(new T.BoxGeometry(1.76,.14,.16),m.metal);bumper.position.set(0,.48,1.7);g.add(bumper);
+  for(const side of [-1,1])for(const end of [-1,1]){const wheel=new T.Mesh(new T.CylinderGeometry(.23,.23,.13,10),m.dark);wheel.rotation.z=Math.PI/2;wheel.position.set(side*.88,.34,end*1.05);g.add(wheel)}
+  const lamps=new T.Mesh(new T.BoxGeometry(1.3,.12,.04),new T.MeshBasicMaterial({color:0xffd58a}));lamps.position.set(0,.72,1.69);g.add(lamps);
+  traffic.push({g,direction,speed});
+ }
+ trafficCar(-72,21.1,0x586b75,1,5.4);trafficCar(-18,21.1,0x9b5148,1,4.6);trafficCar(43,21.1,0x69765b,1,5.1);
+ trafficCar(70,25.2,0xb58a50,-1,4.8);trafficCar(12,25.2,0x536d82,-1,5.5);trafficCar(-48,25.2,0x77716a,-1,4.4);
+ function update(dt){for(const v of traffic){v.g.position.x+=v.direction*v.speed*dt;if(v.direction>0&&v.g.position.x>96)v.g.position.x=-96;else if(v.direction<0&&v.g.position.x< -96)v.g.position.x=96;}}
+ return {shop,door:doorPivot,update};
 }
