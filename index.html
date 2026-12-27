@@ -22,7 +22,7 @@ button:disabled{opacity:.4}
 .panel{position:fixed;z-index:8;right:14px;top:82px;width:min(300px,calc(100vw - 28px));background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;display:none;box-shadow:0 12px 35px #0008}
 .panel h3{margin:0 0 7px;font-size:14px}.panel p{margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.5}.panel .actions{display:flex;gap:8px}.panel .actions button{flex:1}
 .toast{position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:12px;padding:12px 18px;font-weight:750;display:none;max-width:85vw;text-align:center}
-#pauseOverlay{position:fixed;z-index:20;inset:0;display:none;align-items:center;justify-content:center;background:#070c13c9;backdrop-filter:blur(8px)}#pauseCard{width:min(320px,calc(100vw - 36px));padding:22px;background:#111c29;border:1px solid #46586b;border-radius:16px;text-align:center;box-shadow:0 20px 60px #0009}#pauseCard h2{margin:0 0 8px}#pauseCard p{color:var(--muted);font-size:13px;line-height:1.5}#pauseCard button{width:100%;margin-top:8px;padding:12px}#pauseOverlay{position:fixed;z-index:20;inset:0;display:none;align-items:center;justify-content:center;background:#070c13c9;backdrop-filter:blur(8px)}#pauseCard{width:min(320px,calc(100vw - 36px));padding:22px;background:#111c29;border:1px solid #46586b;border-radius:16px;text-align:center;box-shadow:0 20px 60px #0009}#pauseCard h2{margin:0 0 8px}#pauseCard p{color:var(--muted);font-size:13px;line-height:1.5}#pauseCard button{width:100%;margin-top:8px;padding:12px}#help{position:fixed;z-index:4;right:14px;bottom:14px;color:#d4deea;font-size:10px;background:#101721bb;padding:8px 10px;border-radius:9px}
+#pauseOverlay{position:fixed;z-index:20;inset:0;display:none;align-items:center;justify-content:center;background:#070c13c9;backdrop-filter:blur(8px)}#manageToggle{pointer-events:auto;background:#183d35;border-color:#68e0ad;color:#baffdf}#management{position:fixed;z-index:15;inset:12px;background:rgba(10,16,24,.97);border:1px solid #405266;border-radius:18px;display:none;color:#eef4fa;padding:16px;overflow:auto;box-shadow:0 20px 70px #000b}#management .mg-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}#management h2{margin:0;font-size:20px}#management .mg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#management .mg-card{background:#182534;border:1px solid #34495c;border-radius:13px;padding:12px;min-width:0}#management .mg-card h3{margin:0 0 7px;font-size:13px;color:#f2c66d}#management .mg-card p{margin:4px 0;color:#bac8d7;font-size:12px;line-height:1.45}#management .mg-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}#management button{min-height:38px}#management .wide{grid-column:1/-1}@media(max-width:560px){#management{inset:7px;padding:11px}#management .mg-grid{grid-template-columns:1fr}#management h2{font-size:17px}}#pauseCard{width:min(320px,calc(100vw - 36px));padding:22px;background:#111c29;border:1px solid #46586b;border-radius:16px;text-align:center;box-shadow:0 20px 60px #0009}#pauseCard h2{margin:0 0 8px}#pauseCard p{color:var(--muted);font-size:13px;line-height:1.5}#pauseCard button{width:100%;margin-top:8px;padding:12px}#pauseOverlay{position:fixed;z-index:20;inset:0;display:none;align-items:center;justify-content:center;background:#070c13c9;backdrop-filter:blur(8px)}#pauseCard{width:min(320px,calc(100vw - 36px));padding:22px;background:#111c29;border:1px solid #46586b;border-radius:16px;text-align:center;box-shadow:0 20px 60px #0009}#pauseCard h2{margin:0 0 8px}#pauseCard p{color:var(--muted);font-size:13px;line-height:1.5}#pauseCard button{width:100%;margin-top:8px;padding:12px}#help{position:fixed;z-index:4;right:14px;bottom:14px;color:#d4deea;font-size:10px;background:#101721bb;padding:8px 10px;border-radius:9px}
 @media(pointer:coarse){#joystick{display:block}.interact{display:flex}.bottom{bottom:150px;left:50%;font-size:10px}#help{display:none}.objective{top:75px}}
 @media(max-width:700px){header{left:8px;right:8px;top:8px;flex-direction:column;align-items:flex-start}.brand{padding:7px 10px;font-size:12px}.brand small{font-size:8px}.stats{gap:10px;padding:7px 10px}.stats b{font-size:12px}.objective{top:105px;left:8px;max-width:190px;padding:8px;font-size:10px}.bottom{bottom:150px}.interact{right:16px;bottom:30px;width:68px;height:68px}#joystick{left:14px;bottom:20px}}
 @media(orientation:landscape) and (max-height:520px){header{flex-direction:row;align-items:flex-start}.brand{padding:5px 8px;font-size:10px}.brand small{font-size:7px}.stats{gap:8px;padding:5px 8px}.stats b{font-size:11px}.objective{top:62px;max-width:180px;padding:6px;font-size:9px}#joystick{width:92px;height:92px;left:12px;bottom:10px}#stick{left:22px;top:22px;width:44px;height:44px}.interact{width:58px;height:58px;right:14px;bottom:14px}.bottom{display:none}}
@@ -32,13 +32,13 @@ button:disabled{opacity:.4}
 <div id="game"></div><div id="bootError" style="display:none;position:fixed;z-index:99;inset:12px;background:#151d28;color:#fff;padding:18px;border:1px solid #506176;border-radius:12px;font:14px system-ui;white-space:pre-wrap">Game loading error. Refresh the page or send this message to support.</div>
 
 <header><div class="brand">CD<span>STORE</span> TYCOON<small>THIRD-PERSON STORE SIMULATOR</small></div>
-<div class="stats"><div><small>FPS</small><b id="fps">--</b></div><div><small>Cash</small><b id="cash">₹25,000</b></div><div><small>Day</small><b id="day">01</b></div><div><small>Store</small><b id="storeStatus">CLOSED</b></div><div><small>Visitors</small><b id="visitors">0</b></div><button id="pauseToggle" aria-label="Pause game">Ⅱ</button></div></header>
+<div class="stats"><div><small>FPS</small><b id="fps">--</b></div><div><small>Cash</small><b id="cash">₹25,000</b></div><div><small>Day</small><b id="day">01</b></div><div><small>Store</small><b id="storeStatus">CLOSED</b></div><div><small>Visitors</small><b id="visitors">0</b></div><button id="manageToggle" aria-label="Store management">STORE</button><button id="pauseToggle" aria-label="Pause game">Ⅱ</button></div></header>
 <div class="objective"><strong>YOUR NEXT MOVE</strong><span id="objectiveText">Explore the store. Visit the stockroom to collect inventory.</span></div>
 <div class="bottom"><span>Joystick / WASD to move</span><span>•</span><span>E to interact</span><span>•</span><span>Drag right side to look around</span></div>
 <div id="help">WASD: Move · E: Interact · Q: Store panel · Drag: Look around</div>
 <div id="joystick"><div id="stick"></div></div><button class="interact" id="touchInteract">USE</button>
 <div class="panel" id="panel"><h3 id="panelTitle">Store management</h3><p id="panelText">Manage the shop.</p><div class="actions" id="panelActions"></div></div>
-<div class="toast" id="toast"></div><div id="pauseOverlay"><div id="pauseCard"><h2>Game paused</h2><p>Take a break. Your store simulation is paused.</p><button class="primary" id="resumeGame">Resume game</button></div></div>
+<div id="management"><div class="mg-head"><div><h2>CD Store Management</h2><small id="mgDay">Day 01 · Store closed</small></div><button id="mgClose">CLOSE ✕</button></div><div class="mg-grid"><section class="mg-card"><h3>FINANCES</h3><p id="mgFinance"></p><div class="mg-actions"><button id="mgOpen">Open / Close store</button><button id="mgSave">Save game</button></div></section><section class="mg-card"><h3>INVENTORY</h3><p id="mgInventory"></p><div class="mg-actions"><button id="mgMovie">Order movies · ₹1,800</button><button id="mgGames">Order games · ₹4,800</button></div></section><section class="mg-card"><h3>STAFF</h3><p id="mgStaff"></p><div class="mg-actions"><button id="mgHire">Hire assistant · ₹3,000</button></div></section><section class="mg-card"><h3>STORE UPGRADES</h3><p id="mgUpgrade"></p><div class="mg-actions"><button id="mgUpgradeBtn">Upgrade store · ₹8,000</button></div></section><section class="mg-card wide"><h3>DAILY REPORT</h3><p id="mgReport"></p></section></div></div><div class="toast" id="toast"></div><div id="pauseOverlay"><div id="pauseCard"><h2>Game paused</h2><p>Take a break. Your store simulation is paused.</p><button class="primary" id="resumeGame">Resume game</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 window.addEventListener('error',e=>{const el=document.getElementById('bootError');if(el){el.style.display='block';el.textContent='Game error: '+(e.message||'Unknown error')+'\\nRefresh the page and send this message.'}});
@@ -272,8 +272,8 @@ box(.12,.22,18.4,-11.72,.12,0,trimMat);
 box(.12,.22,18.4,11.72,.12,0,trimMat);
 for(let x=-10;x<=10;x+=5){box(.08,4.8,.08,x,2.7,-9.24,mats.metal)}
 // Brand feature panel above the rear display.
-box(8,1.15,.16,0,5.0,-9.23,accentMat);
-label('CD STORE  •  MOVIES  •  GAMES',7.2,.55,0,5.0,-9.12);
+box(8,.42,.16,0,5.35,-9.23,accentMat);
+label('CD STORE  •  MOVIES  •  GAMES',7.2,.3,0,5.35,-9.12);
 // Suspended linear LED fixtures with emissive diffusers.
 const ledMat=new THREE.MeshStandardMaterial({color:0xfff1cf,emissive:0xffdca0,emissiveIntensity:1.5});
 for(let x=-8;x<=8;x+=8){
@@ -393,14 +393,15 @@ function hud(){$('cash').textContent=money(cash);$('day').textContent=String(day
 let toastTimer;function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.display='none',1900)}
 function panel(title,desc,buttons){$('panelTitle').textContent=title;$('panelText').textContent=desc;let a=$('panelActions');a.innerHTML='';for(let b of buttons){let el=document.createElement('button');el.textContent=b.label;el.className=b.primary?'primary':'';el.onclick=()=>{b.action();$('panel').style.display='none'};a.append(el)}$('panel').style.display='block'}
 function closePanel(){$('panel').style.display='none'}
-function interact(){if(!near){toast('Move closer to a counter, section or stockroom.');return}if(near.type==='counter'){panel('Checkout counter',open?'The shop is trading. Close the day when you are ready.':'Open your store to welcome customers and start sales.',[{label:open?'Store is open':'Open store',primary:true,action:()=>{if(!open){open=true;visitors=0;toast('Doors open! Customers are arriving.');$('objectiveText').textContent='Customers are shopping. Watch stock and close the day at the checkout.';hud();spawnCustomer()}}},{label:'Close day',action:()=>{if(open){open=false;day++;const earned=revenue;cash+=earned;revenue=0;if(assistant){cash-=500;toast('Day closed. Sales: '+money(earned)+' · Assistant wages: ₹500.');}else toast('Day closed. Revenue added: '+money(earned));hud();$('objectiveText').textContent='New day. Restock from the stockroom and open again.'}else toast('The store is already closed.')}}])}
+function interact(){if(!near){toast('Move closer to a counter, section or stockroom.');return}if(near.type==='counter'){panel('Checkout counter',open?'The shop is trading. Close the day when you are ready.':'Open your store to welcome customers and start sales.',[{label:open?'Store is open':'Open store',primary:true,action:()=>{if(!open){open=true;visitors=0;toast('Doors open! Customers are arriving.');$('objectiveText').textContent='Customers are shopping. Watch stock and close the day at the checkout.';hud();spawnCustomer()}}},{label:'Close day',action:()=>{if(open){open=false;day++;const earned=revenue;cash+=earned;revenue=0;dayExpenses=assistant?500:0;if(assistant){cash-=500;toast('Day closed. Sales: '+money(earned)+' · Assistant wages: ₹500.');}else toast('Day closed. Revenue added: '+money(earned));servedToday=0;hud();saveGame();$('objectiveText').textContent='New day. Restock from the stockroom and open again.'}else toast('The store is already closed.')}}])}
 if(near.type==='movies'||near.type==='games'){let movie=near.type==='movies';panel(movie?'Movie Blu-ray section':'Video game section',movie?stockMovies+' units on shelves. Selling price: '+money(moviePrice)+'.':' '+stockGames+' units on shelves. Selling price: '+money(gamePrice)+'.',[{label:'Change price −₹50',action:()=>{if(movie)moviePrice=Math.max(149,moviePrice-50);else gamePrice=Math.max(499,gamePrice-50);toast('Price adjusted lower.')}} ,{label:'Change price +₹50',primary:true,action:()=>{if(movie)moviePrice+=50;else gamePrice+=50;toast('Price adjusted higher.')}}])}
 if(near.type==='stock'){panel('Stockroom & deliveries','Movies: '+stockMovies+' · Games: '+stockGames+' · Deliveries in transit: '+pendingDeliveries.length,[{label:'Order movies +12 · ₹1,800',primary:true,action:()=>orderDelivery('movies')},{label:'Order games +6 · ₹4,800',action:()=>orderDelivery('games')},{label:'Close',action:()=>{}}])}}
 function orderDelivery(kind){
  const game=kind==='games',cost=game?4800:1800,qty=game?6:12;
  if(cash<cost){toast('Not enough cash to place this order.');return}
  cash-=cost;pendingDeliveries.push({kind,qty,remaining:assistant?5:10});
- hud();toast((game?'Game':'Movie')+' delivery ordered. ETA '+(assistant?'5':'10')+' seconds.');
+ const crate=makeCrate(9.8+deliveryProps.length*.95,15.2);deliveryProps.push(crate);
+ hud();refreshManagement();toast((game?'Game':'Movie')+' delivery ordered. ETA '+(assistant?'5':'10')+' seconds.');
 }
 function managementPanel(){
  const deliveries=pendingDeliveries.length;
@@ -412,33 +413,86 @@ function updateDeliveries(dt){
   if(d.remaining<=0){
    if(d.kind==='games')stockGames+=d.qty;else stockMovies+=d.qty;
    pendingDeliveries.splice(i,1);stockCollected=true;
-   toast(d.qty+' '+(d.kind==='games'?'games':'movies')+' delivered to stockroom.');hud();
+   if(deliveryProps.length){const crate=deliveryProps.shift();scene.remove(crate)}
+   toast(d.qty+' '+(d.kind==='games'?'games':'movies')+' delivered to stockroom.');hud();refreshManagement();
   }
  }
 }
+
+// Persistent tycoon state and visible business systems.
+let storeLevel=1,dayExpenses=0,allTimeSales=0,employee=null,deliveryProps=[],shelfProductMeshes=[];
+const SAVE_KEY='cd-store-tycoon-save-v3';
+globalThis.__cdTycoonState={cash,day,open,visitors,stockMovies,stockGames,moviePrice,gamePrice,revenue,assistant,servedToday,storeLevel,dayExpenses,allTimeSales};
+function saveGame(){
+ const data={version:3,cash,day,open,visitors,stockMovies,stockGames,moviePrice,gamePrice,revenue,assistant,servedToday,storeLevel,dayExpenses,allTimeSales};
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify(data));toast('Game saved on this device.');return true}catch(e){toast('Save unavailable in this browser.');return false}
+}
+function loadGame(){
+ try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;const d=JSON.parse(raw);if(!d||d.version===0)return false;
+  for(const k of ['cash','day','open','visitors','stockMovies','stockGames','moviePrice','gamePrice','revenue','assistant','servedToday','storeLevel','dayExpenses','allTimeSales'])if(d[k]!==undefined)globalThis.__cdTycoonState[k]=d[k];
+  cash=globalThis.__cdTycoonState.cash;day=globalThis.__cdTycoonState.day;open=globalThis.__cdTycoonState.open;visitors=globalThis.__cdTycoonState.visitors;stockMovies=globalThis.__cdTycoonState.stockMovies;stockGames=globalThis.__cdTycoonState.stockGames;moviePrice=globalThis.__cdTycoonState.moviePrice;gamePrice=globalThis.__cdTycoonState.gamePrice;revenue=globalThis.__cdTycoonState.revenue;assistant=globalThis.__cdTycoonState.assistant;servedToday=globalThis.__cdTycoonState.servedToday;storeLevel=globalThis.__cdTycoonState.storeLevel;dayExpenses=globalThis.__cdTycoonState.dayExpenses;allTimeSales=globalThis.__cdTycoonState.allTimeSales;return true;
+ }catch(e){return false}
+}
+function makeCrate(x,z){
+ const g=new THREE.Group(),wood=new THREE.MeshStandardMaterial({color:0x9a7047,roughness:.9}),band=new THREE.MeshStandardMaterial({color:0x394b59,metalness:.45,roughness:.5});
+ const base=new THREE.Mesh(new THREE.BoxGeometry(.8,.62,.72),wood);base.position.y=.31;base.castShadow=true;base.receiveShadow=true;g.add(base);
+ for(let y of [.12,.5]){const strip=new THREE.Mesh(new THREE.BoxGeometry(.84,.055,.76),band);strip.position.y=y;g.add(strip)}
+ g.position.set(x,0,z);scene.add(g);return g;
+}
+function makeEmployee(){
+ if(employee)return;
+ const model=makeHumanoid({shirt:0x263e73,skin:0xb98268,hair:0x17191d,pants:0x202a38});
+ employee={g:model.group,rig:model.rig,phase:model.phase,goal:new THREE.Vector3(9.2,0,-5.9),task:'stockroom'};
+ employee.g.scale.setScalar(.95);employee.g.position.set(9.2,0,-5.9);scene.add(employee.g);
+}
+function refreshManagement(){
+ $('mgDay').textContent='Day '+String(day).padStart(2,'0')+' · '+(open?'Store open':'Store closed');
+ $('mgFinance').textContent='Cash: '+money(cash)+' · Today sales: '+money(revenue)+' · Lifetime sales: '+money(allTimeSales)+' · Expenses today: '+money(dayExpenses);
+ $('mgInventory').textContent='Movies: '+stockMovies+' units · Games: '+stockGames+' units · Deliveries in transit: '+pendingDeliveries.length+' · Prices: '+money(moviePrice)+' / '+money(gamePrice);
+ $('mgStaff').textContent=assistant?'1 assistant employed · Daily wages ₹500 · Helps receive stock.':'No employees. Hire an assistant to reduce delivery time and support stock handling.';
+ $('mgUpgrade').textContent='Store level '+storeLevel+' · Each upgrade increases customer traffic and improves store reputation.';
+ $('mgReport').textContent='Visitors: '+visitors+' · Customers served: '+servedToday+' · Revenue: '+money(revenue)+' · Stock remaining: '+(stockMovies+stockGames)+' units.';
+ $('mgHire').disabled=assistant||cash<3000;$('mgUpgradeBtn').disabled=cash<8000||storeLevel>=5;
+ $('mgMovie').disabled=cash<1800;$('mgGames').disabled=cash<4800;
+}
+function showManagement(){refreshManagement();$('management').style.display='block';}
+function hideManagement(){$('management').style.display='none';}
+function hireAssistant(){
+ if(assistant){toast('Assistant already hired.');return}
+ if(cash<3000){toast('Not enough cash to hire staff.');return}
+ cash-=3000;assistant=true;makeEmployee();hud();refreshManagement();toast('Assistant hired. Daily wages: ₹500.');
+}
+function upgradeStore(){
+ if(storeLevel>=5){toast('Maximum store level reached.');return}
+ if(cash<8000){toast('Not enough cash for this upgrade.');return}
+ cash-=8000;storeLevel++;
+ const boost=new THREE.PointLight(0xffd58a,8,8);boost.position.set((storeLevel-3)*2,3.8,-1);scene.add(boost);
+ toast('Store upgraded to level '+storeLevel+'. Customer demand increased.');hud();refreshManagement();saveGame();
+}
+
 function spawnCustomer(){
  if(!open)return;
  const c=customers.find(v=>v.state==="waiting"||v.state==="exiting");
  if(!c)return;
  c.state="entering";c.paid=false;c.product=Math.random()<.48?"game":"movie";
  c.goal.set((Math.random()-.5)*1.2,0,7.5);
- visitors++;hud();
+ visitors++;hud();refreshManagement();
 }
 function customerBuy(c){
  if(c.paid)return;
  const game=c.product==="game";
- if(game&&stockGames>0){stockGames--;revenue+=gamePrice;c.paid=true;toast("Game purchased · "+money(gamePrice));}
- else if(!game&&stockMovies>0){stockMovies--;revenue+=moviePrice;c.paid=true;toast("Movie purchased · "+money(moviePrice));}
- else if(stockMovies>0){stockMovies--;revenue+=moviePrice;c.paid=true;c.product="movie";toast("Customer chose an available movie.");}
- else if(stockGames>0){stockGames--;revenue+=gamePrice;c.paid=true;c.product="game";toast("Customer chose an available game.");}
+ if(game&&stockGames>0){stockGames--;revenue+=gamePrice;allTimeSales+=gamePrice;c.paid=true;toast("Game purchased · "+money(gamePrice));}
+ else if(!game&&stockMovies>0){stockMovies--;revenue+=moviePrice;allTimeSales+=moviePrice;c.paid=true;toast("Movie purchased · "+money(moviePrice));}
+ else if(stockMovies>0){stockMovies--;revenue+=moviePrice;allTimeSales+=moviePrice;c.paid=true;c.product="movie";toast("Customer chose an available movie.");}
+ else if(stockGames>0){stockGames--;revenue+=gamePrice;allTimeSales+=gamePrice;c.paid=true;c.product="game";toast("Customer chose an available game.");}
  else{toast("Customer left — shelves are empty.");c.paid=true;}
- hud();
+ hud();refreshManagement();
 }
 function finishCustomer(c){
  c.state="waiting";c.goal.set(c.g.position.x,0,16+Math.random()*2);c.wait=1.5+Math.random()*2;
 }
 // movement, third-person follow camera
-const keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact();if(e.key.toLowerCase()==='q'){$('panel').style.display=$('panel').style.display==='block'?'none':'block';if($('panel').style.display==='block')managementPanel()}if(e.key==='Escape'){closePanel();if(paused)resumeGame();else pauseGame()}});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact();if(e.key.toLowerCase()==='q'){if($('management').style.display==='block')hideManagement();else showManagement()}if(e.key==='Escape'){closePanel();if(paused)resumeGame();else pauseGame()}});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let joy={x:0,y:0},joyEl=$('joystick'),stick=$('stick'),joyActive=false;joyEl.addEventListener('pointerdown',e=>{joyActive=true;joyEl.setPointerCapture(e.pointerId);moveJoy(e)});joyEl.addEventListener('pointermove',e=>{if(joyActive)moveJoy(e)});function moveJoy(e){let r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=34;if(len>max){dx=dx/len*max;dy=dy/len*max}joy.x=dx/max;joy.y=dy/max;stick.style.transform=`translate(${dx}px,${dy}px)`}function endJoy(){joyActive=false;joy.x=joy.y=0;stick.style.transform='translate(0,0)'}joyEl.addEventListener('pointerup',endJoy);joyEl.addEventListener('pointercancel',endJoy);$('touchInteract').onclick=interact;
 let camDrag=false,last={x:0,y:0};
 renderer.domElement.addEventListener('pointerdown',e=>{if(paused)return;
@@ -473,6 +527,14 @@ let paused=false,firstFrameRendered=false;
 function keysClear(){for(const k in keys)keys[k]=false;camDrag=false}
 function pauseGame(){if(paused)return;paused=true;joy.x=joy.y=0;endJoy();keysClear();$('pauseOverlay').style.display='flex';}
 function resumeGame(){if(!paused)return;paused=false;$('pauseOverlay').style.display='none';clock.getDelta();}
+$('manageToggle').addEventListener('click',showManagement);
+$('mgClose').addEventListener('click',hideManagement);
+$('mgSave').addEventListener('click',saveGame);
+$('mgOpen').addEventListener('click',()=>{hideManagement();const item=interactables.find(v=>v.type==='counter');near=item;interact()});
+$('mgMovie').addEventListener('click',()=>{orderDelivery('movies');refreshManagement()});
+$('mgGames').addEventListener('click',()=>{orderDelivery('games');refreshManagement()});
+$('mgHire').addEventListener('click',hireAssistant);
+$('mgUpgradeBtn').addEventListener('click',upgradeStore);
 $('pauseToggle').addEventListener('click',pauseGame);
 $('resumeGame').addEventListener('click',resumeGame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
@@ -537,6 +599,6 @@ window.addEventListener('resize',resize,{passive:true});
 window.addEventListener('orientationchange',()=>setTimeout(resize,180),{passive:true});
 window.visualViewport?.addEventListener('resize',resize,{passive:true});
 screen.orientation?.addEventListener?.('change',()=>setTimeout(resize,180));
-resize();hud();animate();setTimeout(()=>{if(!firstFrameRendered)showBootError('The scene did not render a frame. Check Safari WebGL support or reload the page.')},7000);
+const hadSave=loadGame();if(assistant)makeEmployee();if(hadSave)toast('Saved store loaded.');refreshManagement();setInterval(()=>{if(!paused)saveGame()},20000);resize();hud();animate();setTimeout(()=>{if(!firstFrameRendered)showBootError('The scene did not render a frame. Check Safari WebGL support or reload the page.')},7000);
 </script>
 </body></html>
