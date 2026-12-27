@@ -39,16 +39,8 @@ button:disabled{opacity:.4}
 <div id="joystick"><div id="stick"></div></div><button class="interact" id="touchInteract">USE</button>
 <div class="panel" id="panel"><h3 id="panelTitle">Store management</h3><p id="panelText">Manage the shop.</p><div class="actions" id="panelActions"></div></div>
 <div class="toast" id="toast"></div>
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
-</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { EffectComposer } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js';
-import { SSAOPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/SSAOPass.js';
-import { OutputPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js';
-import { Reflector } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/objects/Reflector.js';
 window.addEventListener('error',e=>{const el=document.getElementById('bootError');if(el){el.style.display='block';el.textContent='Game error: '+(e.message||'Unknown error')+'\\nRefresh the page and send this message.'}});
 window.addEventListener('unhandledrejection',e=>{const el=document.getElementById('bootError');if(el){el.style.display='block';el.textContent='Game loading error: '+String(e.reason)}});
 const root=document.querySelector('#game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x182330);scene.fog=new THREE.Fog(0x182330,24,55);
@@ -233,23 +225,8 @@ function collidesAt(x,z){for(const r of solidRects){const px=THREE.MathUtils.cla
 function movePlayer(dx,dz){let nx=player.position.x+dx,nz=player.position.z+dz;if(!collidesAt(nx,player.position.z))player.position.x=nx;if(!collidesAt(player.position.x,nz))player.position.z=nz;}
 // interactable zones
 const interactables=[{name:'Checkout counter',pos:new THREE.Vector3(0,0,4.5),type:'counter'},{name:'Movie section',pos:new THREE.Vector3(-7,0,-2.7),type:'movies'},{name:'Gaming section',pos:new THREE.Vector3(7,0,-2.7),type:'games'},{name:'Stockroom',pos:new THREE.Vector3(8.5,0,-3),type:'stock'}];
-// Screen-space ambient occlusion and output color management.
-let composer=null,ssaoPass=null;
-try{
- composer=new EffectComposer(renderer);
- composer.addPass(new RenderPass(scene,camera));
- ssaoPass=new SSAOPass(scene,camera,innerWidth,innerHeight);
- ssaoPass.kernelRadius=10;ssaoPass.minDistance=.003;ssaoPass.maxDistance=.10;
- composer.addPass(ssaoPass);composer.addPass(new OutputPass());
-}catch(postError){
- console.warn('Post-processing disabled; using standard renderer.',postError);
- composer=null;ssaoPass=null;
-}
-// A polished showroom inset uses a real planar reflection render target.
-const mirror=new Reflector(new THREE.PlaneGeometry(7,4),{
- clipBias:.003,textureWidth:512,textureHeight:512,color:0x9aa8ad
-});
-mirror.rotation.x=-Math.PI/2;mirror.position.set(0,-.055,-1.5);mirror.material.transparent=true;mirror.material.opacity=.28;scene.add(mirror);
+// Stable mobile renderer: keep PBR texture maps and soft shadow maps enabled.
+// SSAO and planar reflections are disabled temporarily until a mobile-safe pipeline is added.
 // Player
 const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.65,5,10),new THREE.MeshStandardMaterial({color:0x4dbb91,roughness:.65}));body.position.y=.78;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),new THREE.MeshPhysicalMaterial({color:0xc99170,roughness:.42,metalness:0,thickness:.35,attenuationDistance:.8,attenuationColor:new THREE.Color(0xd98d72),emissive:0x2b1008,emissiveIntensity:.035}));head.position.y=1.42;head.castShadow=true;player.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.255,16,8,0,Math.PI*2,0,Math.PI*.52),new THREE.MeshStandardMaterial({color:0x24252a}));hair.position.y=1.49;player.add(hair);player.position.set(0,0,7);player.rotation.y=Math.PI;scene.add(player);
 // customers
@@ -316,10 +293,10 @@ const camRay=new THREE.Raycaster(camOrigin,camVector.clone().normalize(),.15,cam
 const camHits=camRay.intersectObjects(scene.children,true).filter(hit=>!player.children.includes(hit.object));
 const safeDesired=camHits.length?camOrigin.clone().addScaledVector(camVector.normalize(),Math.max(1.25,camHits[0].distance-.3)):desired;
 camera.position.lerp(safeDesired,1-Math.exp(-9*dt));
-camera.lookAt(target);if((cullTick++%8)===0)updateVisibility();if(composer)composer.render();else renderer.render(scene,camera)}
+camera.lookAt(target);if((cullTick++%8)===0)updateVisibility();renderer.render(scene,camera)}
 function resize(){
  const w=Math.max(1,document.documentElement.clientWidth),h=Math.max(1,window.visualViewport?.height||document.documentElement.clientHeight);
- renderer.setSize(w,h,false);if(composer)composer.setSize(w,h);if(ssaoPass)ssaoPass.setSize(w,h);camera.aspect=w/h;
+ renderer.setSize(w,h,false);camera.aspect=w/h;
  camera.fov=w>h?66:58;camera.updateProjectionMatrix();
 }
 window.addEventListener('resize',resize,{passive:true});
