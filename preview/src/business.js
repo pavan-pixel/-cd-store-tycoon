@@ -30,7 +30,7 @@ export class StoreBusiness{
   const sale={day:this.state.day,item:p.name,amount:p.price,profit,time:new Date().toISOString()};this.state.sales.push(sale);if(this.state.sales.length>100)this.state.sales.shift();this.save();return sale;
  }
  setPrice(id,price){const p=this.state.inventory.find(x=>x.id===id);if(!p)return false;const v=Math.floor(Number(price));if(!Number.isFinite(v)||v<p.cost||v>p.cost*5)return false;p.price=v;this.save();return true}
- close(){this.state.opened=false;this.save();return this.closeDay()}
+ suspend(){this.state.opened=false;this.save()}\n close(){this.state.opened=false;this.save();return this.closeDay()}
  closeDay(){const report={day:this.state.day,revenue:this.state.sales.filter(s=>s.day===this.state.day).reduce((n,s)=>n+s.amount,0),profit:this.state.sales.filter(s=>s.day===this.state.day).reduce((n,s)=>n+s.profit,0),customers:this.state.sales.filter(s=>s.day===this.state.day).length,cash:this.state.cash};this.state.lastDayReport=report;this.state.day++;this.save();return report}
  summary(){return {cash:this.state.cash,day:this.state.day,revenue:this.state.totalRevenue,profit:this.state.totalProfit,customers:this.state.customersServed,reputation:Math.round(this.state.reputation),stock:this.state.inventory.reduce((n,p)=>n+p.stock,0)}}
 }
