@@ -138,9 +138,12 @@ const desired=new THREE.Vector3(
  player.position.y+2.8+cameraPitch*4,
  player.position.z+Math.cos(cameraYaw)*followDist
 );
-camera.position.lerp(desired,1-Math.exp(-7*dt));
 target.set(player.position.x,player.position.y+1.15,player.position.z);
-target.x-=Math.sin(cameraYaw)*1.5;target.z-=Math.cos(cameraYaw)*1.5;
+const camOrigin=target.clone(),camVector=desired.clone().sub(camOrigin),camLength=camVector.length();
+const camRay=new THREE.Raycaster(camOrigin,camVector.clone().normalize(),.15,camLength);
+const camHits=camRay.intersectObjects(scene.children,true).filter(hit=>!player.children.includes(hit.object));
+const safeDesired=camHits.length?camOrigin.clone().addScaledVector(camVector.normalize(),Math.max(1.25,camHits[0].distance-.3)):desired;
+camera.position.lerp(safeDesired,1-Math.exp(-9*dt));
 camera.lookAt(target);renderer.render(scene,camera)}
 function resize(){
  const w=Math.max(1,document.documentElement.clientWidth),h=Math.max(1,window.visualViewport?.height||document.documentElement.clientHeight);
