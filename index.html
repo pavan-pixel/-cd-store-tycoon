@@ -67,7 +67,7 @@ renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();s
 
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,120);
 const target=new THREE.Vector3(0,1.15,0);
-let cameraYaw=0,cameraPitch=.22,cameraDistance=7.2;
+let cameraYaw=0,cameraPitch=.16,cameraDistance=4.8;
 scene.add(new THREE.HemisphereLight(0xd9edff,0x41404a,1.65));const sun=new THREE.DirectionalLight(0xffe6c5,2.25);sun.position.set(-8,18,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=3;sun.shadow.bias=-0.00018;sun.shadow.normalBias=.025;sun.shadow.camera.left=-20;sun.shadow.camera.right=20;sun.shadow.camera.top=20;sun.shadow.camera.bottom=-20;scene.add(sun);
 function proceduralTexture(kind){
  const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');
@@ -292,7 +292,7 @@ renderer.domElement.addEventListener('pointermove',e=>{
 renderer.domElement.addEventListener('pointerup',()=>camDrag=false);
 renderer.domElement.addEventListener('pointercancel',()=>camDrag=false);
 renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
-renderer.domElement.addEventListener('wheel',e=>{cameraDistance=THREE.MathUtils.clamp(cameraDistance+(e.deltaY>0?.55:-.55),4.2,11)});
+renderer.domElement.addEventListener('wheel',e=>{cameraDistance=THREE.MathUtils.clamp(cameraDistance+(e.deltaY>0?.35:-.35),3.6,7.5)});
 // Lightweight visibility manager: native frustum culling stays enabled; distance culling
 // removes far exterior props, while room-zone culling hides outdoor props only when the
 // camera is deep inside the shop. This avoids pretending WebGLRenderer has hardware occlusion queries.
@@ -349,7 +349,7 @@ if(!paused)for(let i=0;i<customers.length;i++){
 const followDist=cameraDistance;
 const desired=new THREE.Vector3(
  player.position.x+Math.sin(cameraYaw)*followDist,
- player.position.y+2.8+cameraPitch*4,
+ player.position.y+2.25+cameraPitch*3,
  player.position.z+Math.cos(cameraYaw)*followDist
 );
 target.set(player.position.x,player.position.y+1.15,player.position.z);
