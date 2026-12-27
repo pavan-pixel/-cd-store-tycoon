@@ -347,7 +347,7 @@ function moveEntity(entity,dx,dz,radius){
 }
 function movePlayer(dx,dz){moveEntity(player,dx,dz,PLAYER_RADIUS);}
 // interactable zones
-const interactables=[{name:'Checkout counter',pos:new THREE.Vector3(0,0,3.65),type:'counter'},{name:'Movie section',pos:new THREE.Vector3(-7,0,-2.7),type:'movies'},{name:'Gaming section',pos:new THREE.Vector3(7,0,-2.7),type:'games'},{name:'Stockroom',pos:new THREE.Vector3(9.1,0,-5.9),type:'stock'}];
+const interactables=[{name:'Checkout counter',pos:new THREE.Vector3(0,0,3.65),type:'counter'},{name:'Uncle Ravi',pos:new THREE.Vector3(-3.1,0,5.4),type:'uncle'},{name:'Movie section',pos:new THREE.Vector3(-7,0,-2.7),type:'movies'},{name:'Gaming section',pos:new THREE.Vector3(7,0,-2.7),type:'games'},{name:'Stockroom',pos:new THREE.Vector3(9.1,0,-5.9),type:'stock'}];
 // Stable mobile renderer: keep PBR texture maps and soft shadow maps enabled.
 // SSAO and planar reflections are disabled temporarily until a mobile-safe pipeline is added.
 // Character rig factory: modular stylized humans with pivoted limbs for animation.
@@ -358,13 +358,16 @@ function makeHumanoid(options={}){
  const pants=new THREE.MeshStandardMaterial({color:options.pants||0x263342,roughness:.86});
  const shoes=new THREE.MeshStandardMaterial({color:0x171b20,roughness:.72});
  const hairMat=new THREE.MeshStandardMaterial({color:options.hair||0x17191d,roughness:.92});
+ const beardMat=new THREE.MeshStandardMaterial({color:options.beard||0x77716a,roughness:.95});
  const add=(parent,geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
  add(g,new THREE.CapsuleGeometry(.31,.48,5,10),shirt,0,1.02,0);
  add(g,new THREE.BoxGeometry(.5,.12,.34),new THREE.MeshStandardMaterial({color:0xd9d5c9,roughness:.8}),0,1.08,.015);
  add(g,new THREE.CylinderGeometry(.09,.1,.16,10),skin,0,1.55,0);
  add(g,new THREE.SphereGeometry(.235,18,14),skin,0,1.79,0);
- add(g,new THREE.SphereGeometry(.242,18,10,0,Math.PI*2,0,Math.PI*.57),hairMat,0,1.87,0);
+ add(g,new THREE.SphereGeometry(options.elder?.265:.242,18,10,0,Math.PI*2,0,Math.PI*.57),hairMat,0,1.87,0);
  add(g,new THREE.BoxGeometry(.08,.055,.09),skin,0,1.77,.22);
+ if(options.beard){add(g,new THREE.SphereGeometry(.155,14,10),beardMat,0,1.62,.13);add(g,new THREE.CylinderGeometry(.075,.11,.17,12),beardMat,0,1.51,.09);}
+ if(options.glasses){const frame=new THREE.MeshStandardMaterial({color:0x28231d,metalness:.55,roughness:.4});for(const x of [-.105,.105]){const lens=new THREE.Mesh(new THREE.TorusGeometry(.075,.012,6,16),frame);lens.position.set(x,1.79,.207);g.add(lens);}const bridge=new THREE.Mesh(new THREE.BoxGeometry(.09,.012,.012),frame);bridge.position.set(0,1.79,.218);g.add(bridge);}
  const arms=[],legs=[];
  for(const side of [-1,1]){
   const arm=new THREE.Group();arm.position.set(side*.36,1.3,0);g.add(arm);
@@ -379,6 +382,9 @@ function makeHumanoid(options={}){
 const playerModel=makeHumanoid({shirt:0x176b58,pants:0x263342});
 const player=playerModel.group;player.userData.rig=playerModel.rig;
 player.position.set(0,0,7);player.rotation.y=Math.PI;scene.add(player);
+// Uncle Ravi, the retired shopkeeper and the player's guide through the opening chapter.
+const uncleModel=makeHumanoid({shirt:0x8a603c,pants:0x343b45,skin:0xb98268,hair:0xb9b5aa,beard:0x77736c,elder:true,glasses:true});
+const uncle=uncleModel.group;uncle.scale.setScalar(1.04);uncle.position.set(-3.1,0,5.4);uncle.rotation.y=-Math.PI/2;scene.add(uncle);
 // Customer NPCs: customers queue outside and follow a complete shopping journey.
 const customers=[];
 function makeCustomer(x,z,color){
@@ -393,7 +399,7 @@ function hud(){$('cash').textContent=money(cash);$('day').textContent=String(day
 let toastTimer;function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.display='none',1900)}
 function panel(title,desc,buttons){$('panelTitle').textContent=title;$('panelText').textContent=desc;let a=$('panelActions');a.innerHTML='';for(let b of buttons){let el=document.createElement('button');el.textContent=b.label;el.className=b.primary?'primary':'';el.onclick=()=>{b.action();$('panel').style.display='none'};a.append(el)}$('panel').style.display='block'}
 function closePanel(){$('panel').style.display='none'}
-function interact(){if(!near){toast('Move closer to a counter, section or stockroom.');return}if(near.type==='counter'){panel('Checkout counter',open?'The shop is trading. Close the day when you are ready.':'Open your store to welcome customers and start sales.',[{label:open?'Store is open':'Open store',primary:true,action:()=>{if(!open){open=true;visitors=0;toast('Doors open! Customers are arriving.');$('objectiveText').textContent='Customers are shopping. Watch stock and close the day at the checkout.';hud();spawnCustomer()}}},{label:'Close day',action:()=>{if(open){open=false;const earned=revenue;const rent=250,utilities=60,wages=assistant?500:0;dayExpenses+=rent+utilities+wages;const net=dayGrossProfit-rent-utilities-wages;cash+=earned-rent-utilities-wages;lastDayReport={day,revenue:earned,grossProfit:dayGrossProfit,expenses:dayExpenses,netProfit:net,customers:dayCustomers};revenue=0;dayGrossProfit=0;dayCustomers=0;dayExpenses=0;toast('Day '+day+' closed · Net operating profit '+money(net)+' · Rent and utilities '+money(rent+utilities));day++;servedToday=0;hud();refreshManagement();saveGame();$('objectiveText').textContent='New day. Restock from the stockroom, review prices and reopen.'}else toast('The store is already closed.')}}])}
+function interact(){if(!near){toast('Move closer to a counter, section or stockroom.');return}if(near.type==='uncle'){if(!storyFlags.talked){storyFlags.talked=true;panel('Uncle Ravi','“This shop was your father’s favourite place. I kept it alive as long as I could. The shelves are yours now. Open the doors, make one honest sale, and give this neighbourhood a reason to come back.”',[{label:'I’ll rebuild it.',primary:true,action:()=>{hud();saveGame();toast('Chapter 01 started.')}}]);}else panel('Uncle Ravi','“Keep the shelves stocked, price things fairly, and remember the people who walk through that door. This place matters to the neighbourhood.”',[{label:'I understand',primary:true,action:()=>{}}]);return}if(near.type==='counter'){panel('Checkout counter',open?'The shop is trading. Close the day when you are ready.':'Open your store to welcome customers and start sales.',[{label:open?'Store is open':'Open store',primary:true,action:()=>{if(!open){open=true;visitors=0;toast('Doors open! Customers are arriving.');hud();spawnCustomer();saveGame()}}},{label:'Close day',action:()=>{if(open){open=false;const earned=revenue;const rent=250,utilities=60,wages=assistant?500:0;dayExpenses+=rent+utilities+wages;const net=dayGrossProfit-rent-utilities-wages;cash+=earned-rent-utilities-wages;lastDayReport={day,revenue:earned,grossProfit:dayGrossProfit,expenses:dayExpenses,netProfit:net,customers:dayCustomers};revenue=0;dayGrossProfit=0;dayCustomers=0;dayExpenses=0;toast('Day '+day+' closed · Net operating profit '+money(net)+' · Rent and utilities '+money(rent+utilities));day++;servedToday=0;hud();refreshManagement();saveGame();$('objectiveText').textContent='New day. Restock from the stockroom, review prices and reopen.'}else toast('The store is already closed.')}}])}
 if(near.type==='movies'||near.type==='games'){let movie=near.type==='movies';panel(movie?'Movie Blu-ray section':'Video game section',movie?stockMovies+' units on shelves. Selling price: '+money(moviePrice)+'.':' '+stockGames+' units on shelves. Selling price: '+money(gamePrice)+'.',[{label:'Change price −₹50',action:()=>{if(movie)moviePrice=Math.max(149,moviePrice-50);else gamePrice=Math.max(499,gamePrice-50);toast('Price adjusted lower.')}} ,{label:'Change price +₹50',primary:true,action:()=>{if(movie)moviePrice+=50;else gamePrice+=50;toast('Price adjusted higher.')}}])}
 if(near.type==='stock'){panel('Stockroom & deliveries','Movies: '+stockMovies+' · Games: '+stockGames+' · Deliveries in transit: '+pendingDeliveries.length,[{label:'Order movies +12 · ₹1,800',primary:true,action:()=>orderDelivery('movies')},{label:'Order games +6 · ₹4,800',action:()=>orderDelivery('games')},{label:'Close',action:()=>{}}])}}
 function orderDelivery(kind){
@@ -421,14 +427,15 @@ function updateDeliveries(dt){
 
 // Persistent tycoon state and visible business systems.
 let storeLevel=1,dayExpenses=0,allTimeSales=0,employee=null,deliveryProps=[],shelfProductMeshes=[],marketing=false,premiumDisplays=false,dayGrossProfit=0,dayCustomers=0,lastDayReport=null,chapter=1,firstSaleRewarded=false;
+const storyFlags={talked:false,firstSale:false,neighbourhood:false};
 const SAVE_KEY='cd-store-tycoon-save-v3';
 globalThis.__cdTycoonState={cash,day,open,visitors,stockMovies,stockGames,moviePrice,gamePrice,revenue,assistant,servedToday,storeLevel,dayExpenses,allTimeSales,marketing,premiumDisplays,dayGrossProfit,dayCustomers,lastDayReport,chapter,firstSaleRewarded};
 function saveGame(){
- const data={version:4,cash,day,open,visitors,stockMovies,stockGames,moviePrice,gamePrice,revenue,assistant,servedToday,storeLevel,dayExpenses,allTimeSales,marketing,premiumDisplays,dayGrossProfit,dayCustomers,lastDayReport,chapter,firstSaleRewarded};
+ const data={version:5,cash,day,open,visitors,stockMovies,stockGames,moviePrice,gamePrice,revenue,assistant,servedToday,storeLevel,dayExpenses,allTimeSales,marketing,premiumDisplays,dayGrossProfit,dayCustomers,lastDayReport,chapter,firstSaleRewarded,storyFlags};
  try{localStorage.setItem(SAVE_KEY,JSON.stringify(data));toast('Game saved on this device.');return true}catch(e){toast('Save unavailable in this browser.');return false}
 }
 function loadGame(){
- try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;const d=JSON.parse(raw);if(!d||d.version===0)return false;
+ try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;const d=JSON.parse(raw);if(!d||d.version===0)return false;if(d.storyFlags)Object.assign(storyFlags,d.storyFlags);
   for(const k of ['cash','day','open','visitors','stockMovies','stockGames','moviePrice','gamePrice','revenue','assistant','servedToday','storeLevel','dayExpenses','allTimeSales','marketing','premiumDisplays','dayGrossProfit','dayCustomers','lastDayReport','chapter','firstSaleRewarded'])if(d[k]!==undefined)globalThis.__cdTycoonState[k]=d[k];
   cash=globalThis.__cdTycoonState.cash;day=globalThis.__cdTycoonState.day;open=globalThis.__cdTycoonState.open;visitors=globalThis.__cdTycoonState.visitors;stockMovies=globalThis.__cdTycoonState.stockMovies;stockGames=globalThis.__cdTycoonState.stockGames;moviePrice=globalThis.__cdTycoonState.moviePrice;gamePrice=globalThis.__cdTycoonState.gamePrice;revenue=globalThis.__cdTycoonState.revenue;assistant=globalThis.__cdTycoonState.assistant;servedToday=globalThis.__cdTycoonState.servedToday;storeLevel=globalThis.__cdTycoonState.storeLevel;dayExpenses=globalThis.__cdTycoonState.dayExpenses;allTimeSales=globalThis.__cdTycoonState.allTimeSales;marketing=!!globalThis.__cdTycoonState.marketing;premiumDisplays=!!globalThis.__cdTycoonState.premiumDisplays;dayGrossProfit=globalThis.__cdTycoonState.dayGrossProfit||0;dayCustomers=globalThis.__cdTycoonState.dayCustomers||0;lastDayReport=globalThis.__cdTycoonState.lastDayReport||null;chapter=globalThis.__cdTycoonState.chapter||1;firstSaleRewarded=!!globalThis.__cdTycoonState.firstSaleRewarded;return true;
  }catch(e){return false}
@@ -481,7 +488,7 @@ function spawnCustomer(){
 function customerBuy(c){
  if(c.paid)return;
  const game=c.product==="game";
- const budget=2200+(storeLevel-1)*180+(marketing?450:0)+(premiumDisplays?250:0)+Math.random()*900;const chosenPrice=game?gamePrice:moviePrice;if(chosenPrice>budget){c.paid=true;toast('Customer left — price was above their budget.');return;}if(game&&stockGames>0){stockGames--;revenue+=gamePrice;allTimeSales+=gamePrice;dayGrossProfit+=gamePrice-800;dayCustomers++;c.paid=true;if(!firstSaleRewarded){firstSaleRewarded=true;cash+=500;chapter=2;toast('First sale! Uncle Ravi’s ₹500 milestone reward has arrived.');$('objectiveText').textContent='Chapter 01 complete. Grow the business: improve the store, market locally and keep customers returning.';}else toast("Game purchased · "+money(gamePrice));}
+ const budget=2200+(storeLevel-1)*180+(marketing?450:0)+(premiumDisplays?250:0)+Math.random()*900;const chosenPrice=game?gamePrice:moviePrice;if(chosenPrice>budget){c.paid=true;toast('Customer left — price was above their budget.');return;}if(game&&stockGames>0){stockGames--;revenue+=gamePrice;allTimeSales+=gamePrice;dayGrossProfit+=gamePrice-800;dayCustomers++;c.paid=true;if(!firstSaleRewarded){firstSaleRewarded=true;storyFlags.firstSale=true;cash+=500;chapter=2;toast('First sale! Uncle Ravi’s ₹500 milestone reward has arrived.');$('objectiveText').textContent='Chapter 01 complete. Grow the business: improve the store, market locally and keep customers returning.';}else toast("Game purchased · "+money(gamePrice));}
  else if(!game&&stockMovies>0){stockMovies--;revenue+=moviePrice;allTimeSales+=moviePrice;dayGrossProfit+=moviePrice-150;dayCustomers++;c.paid=true;if(!firstSaleRewarded){firstSaleRewarded=true;cash+=500;chapter=2;toast('First sale! Uncle Ravi’s ₹500 milestone reward has arrived.');$('objectiveText').textContent='Chapter 01 complete. Grow the business: improve the store, market locally and keep customers returning.';}else toast("Movie purchased · "+money(moviePrice));}
  else if(stockMovies>0&&moviePrice<=budget){stockMovies--;revenue+=moviePrice;allTimeSales+=moviePrice;dayGrossProfit+=moviePrice-150;dayCustomers++;c.paid=true;c.product="movie";toast("Customer chose an available movie.");}
  else if(stockGames>0&&gamePrice<=budget){stockGames--;revenue+=gamePrice;allTimeSales+=gamePrice;dayGrossProfit+=gamePrice-800;dayCustomers++;c.paid=true;c.product="game";toast("Customer chose an available game.");}
@@ -556,7 +563,8 @@ let sy=paused?0:(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;
 let forwardX=-Math.sin(cameraYaw),forwardZ=-Math.cos(cameraYaw),rightX=Math.cos(cameraYaw),rightZ=-Math.sin(cameraYaw);
 let ix=rightX*sx+forwardX*(-sy),iz=rightZ*sx+forwardZ*(-sy);
 let len=Math.hypot(ix,iz);if(len>.08){ix/=Math.max(1,len);iz/=Math.max(1,len);movePlayer(ix*4.1*dt,iz*4.1*dt);player.rotation.y=Math.atan2(ix,iz)}const moving=len>.08&&!paused;const gait=moving?Math.sin(performance.now()*.012)*.62:Math.sin(performance.now()*.002)*.025;const pr=player.userData.rig;pr.legs[0].rotation.x=gait;pr.legs[1].rotation.x=-gait;pr.arms[0].rotation.x=-gait*.72;pr.arms[1].rotation.x=gait*.72;player.position.y=moving?Math.abs(Math.sin(performance.now()*.024))*.035:0;player.position.x=THREE.MathUtils.clamp(player.position.x,-46,46);player.position.z=THREE.MathUtils.clamp(player.position.z,-12.0,48);
-let nearest=null,dist=99;for(let item of interactables){let d=player.position.distanceTo(item.pos);if(d<2.2&&d<dist){nearest=item;dist=d}}near=nearest;$('touchInteract').style.opacity=near?'1':'.45';
+if(chapter===2&&storeLevel>=2&&dayCustomers>=5&&!storyFlags.neighbourhood){chapter=3;storyFlags.neighbourhood=true;toast('Chapter 03 unlocked: The Neighbourhood Store.');saveGame();hud();}
+ let nearest=null,dist=99;for(let item of interactables){let d=player.position.distanceTo(item.pos);if(d<2.2&&d<dist){nearest=item;dist=d}}near=nearest;$('touchInteract').style.opacity=near?'1':'.45';
 if(!paused)for(let i=0;i<customers.length;i++){
  const c=customers[i];c.wait-=dt;
  if(open&&c.state==="waiting"&&c.wait<=0&&customers.some(v=>v.state==="entering"||v.state==="browsing"||v.state==="checkout")===false&&Math.random()<dt*(.12+(marketing?.055:0)+(premiumDisplays?.025:0)+(storeLevel-1)*.012))spawnCustomer();
