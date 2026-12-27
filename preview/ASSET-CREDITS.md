@@ -9,3 +9,10 @@
 
 ## Runtime
 - Three.js 0.170.0 — MIT License.
+
+## Relaxed idle animation — KinemIQ / Quaternius Universal Animation Library
+- Animation: `Idle_relaxed.glb` from KinemIQ's 35-animation CC0 pack.
+- License: CC0 1.0; free for commercial use and modification.
+- Source pack: https://github.com/Kinemiq/free-game-animations/releases/tag/v1.0
+- Individual animation page: https://kinemiq.app/animations/idle-relaxed/
+- The animation is retargeted at runtime to the protagonist's rig; the original walk/run clips remain on the protagonist model.
