@@ -16,3 +16,10 @@
 - Source pack: https://github.com/Kinemiq/free-game-animations/releases/tag/v1.0
 - Individual animation page: https://kinemiq.app/animations/idle-relaxed/
 - The animation is retargeted at runtime to the protagonist's rig; the original walk/run clips remain on the protagonist model.
+
+## Runtime stack
+- Vite 6 — production bundling and local development.
+- Rapier 3D — kinematic capsule character controller and collision queries.
+- postprocessing — SMAA anti-aliasing and restrained bloom pass.
+- Meshoptimizer — GLTFLoader MeshoptDecoder support for meshopt-compressed assets.
+- Transformers.js — optional, lazy-loaded text embedding runtime for future conversational NPC intent matching; not downloaded during normal gameplay.
