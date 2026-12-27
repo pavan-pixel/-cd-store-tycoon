@@ -10,7 +10,7 @@
 header{position:fixed;z-index:5;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:10px}
 .brand,.stats,.objective,.bottom,.interact,.toast{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(12px);box-shadow:0 8px 30px #0005}
 .brand{padding:10px 14px;border-radius:12px;font-weight:900;letter-spacing:.12em}.brand span{color:var(--green)}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.16em;margin-top:2px}
-.stats{display:flex;gap:16px;padding:9px 13px;border-radius:12px}.stats small{display:block;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.1em}.stats b{font-size:15px}
+.stats{display:flex;gap:16px;padding:9px 13px;border-radius:12px;align-items:center}.stats button{padding:6px 9px;pointer-events:auto;min-width:34px}.stats small{display:block;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.1em}.stats b{font-size:15px}
 .objective{position:fixed;z-index:4;top:82px;left:14px;border-radius:10px;padding:10px 13px;max-width:260px;font-size:12px}.objective strong{display:block;color:var(--gold);font-size:10px;letter-spacing:.12em;margin-bottom:3px}
 .bottom{position:fixed;z-index:4;bottom:14px;left:50%;transform:translateX(-50%);border-radius:13px;padding:9px 13px;display:flex;gap:8px;align-items:center;white-space:nowrap;font-size:11px;color:var(--muted)}
 button{border:1px solid #506176;background:#253446;color:var(--text);padding:9px 12px;border-radius:9px;font-weight:750;font-size:12px}
@@ -22,7 +22,7 @@ button:disabled{opacity:.4}
 .panel{position:fixed;z-index:8;right:14px;top:82px;width:min(300px,calc(100vw - 28px));background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;display:none;box-shadow:0 12px 35px #0008}
 .panel h3{margin:0 0 7px;font-size:14px}.panel p{margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.5}.panel .actions{display:flex;gap:8px}.panel .actions button{flex:1}
 .toast{position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:12px;padding:12px 18px;font-weight:750;display:none;max-width:85vw;text-align:center}
-#help{position:fixed;z-index:4;right:14px;bottom:14px;color:#d4deea;font-size:10px;background:#101721bb;padding:8px 10px;border-radius:9px}
+#pauseOverlay{position:fixed;z-index:20;inset:0;display:none;align-items:center;justify-content:center;background:#070c13c9;backdrop-filter:blur(8px)}#pauseCard{width:min(320px,calc(100vw - 36px));padding:22px;background:#111c29;border:1px solid #46586b;border-radius:16px;text-align:center;box-shadow:0 20px 60px #0009}#pauseCard h2{margin:0 0 8px}#pauseCard p{color:var(--muted);font-size:13px;line-height:1.5}#pauseCard button{width:100%;margin-top:8px;padding:12px}#help{position:fixed;z-index:4;right:14px;bottom:14px;color:#d4deea;font-size:10px;background:#101721bb;padding:8px 10px;border-radius:9px}
 @media(pointer:coarse){#joystick{display:block}.interact{display:flex}.bottom{bottom:150px;left:50%;font-size:10px}#help{display:none}.objective{top:75px}}
 @media(max-width:700px){header{left:8px;right:8px;top:8px;flex-direction:column;align-items:flex-start}.brand{padding:7px 10px;font-size:12px}.brand small{font-size:8px}.stats{gap:10px;padding:7px 10px}.stats b{font-size:12px}.objective{top:105px;left:8px;max-width:190px;padding:8px;font-size:10px}.bottom{bottom:150px}.interact{right:16px;bottom:30px;width:68px;height:68px}#joystick{left:14px;bottom:20px}}
 @media(orientation:landscape) and (max-height:520px){header{flex-direction:row;align-items:flex-start}.brand{padding:5px 8px;font-size:10px}.brand small{font-size:7px}.stats{gap:8px;padding:5px 8px}.stats b{font-size:11px}.objective{top:62px;max-width:180px;padding:6px;font-size:9px}#joystick{width:92px;height:92px;left:12px;bottom:10px}#stick{left:22px;top:22px;width:44px;height:44px}.interact{width:58px;height:58px;right:14px;bottom:14px}.bottom{display:none}}
@@ -32,13 +32,13 @@ button:disabled{opacity:.4}
 <div id="game"></div><div id="bootError" style="display:none;position:fixed;z-index:99;inset:12px;background:#151d28;color:#fff;padding:18px;border:1px solid #506176;border-radius:12px;font:14px system-ui;white-space:pre-wrap">Game loading error. Refresh the page or send this message to support.</div>
 
 <header><div class="brand">CD<span>STORE</span> TYCOON<small>THIRD-PERSON STORE SIMULATOR</small></div>
-<div class="stats"><div><small>Cash</small><b id="cash">₹25,000</b></div><div><small>Day</small><b id="day">01</b></div><div><small>Store</small><b id="storeStatus">CLOSED</b></div><div><small>Visitors</small><b id="visitors">0</b></div></div></header>
+<div class="stats"><div><small>FPS</small><b id="fps">--</b></div><div><small>Cash</small><b id="cash">₹25,000</b></div><div><small>Day</small><b id="day">01</b></div><div><small>Store</small><b id="storeStatus">CLOSED</b></div><div><small>Visitors</small><b id="visitors">0</b></div><button id="pauseToggle" aria-label="Pause game">Ⅱ</button></div></header>
 <div class="objective"><strong>YOUR NEXT MOVE</strong><span id="objectiveText">Explore the store. Visit the stockroom to collect inventory.</span></div>
 <div class="bottom"><span>Joystick / WASD to move</span><span>•</span><span>E to interact</span><span>•</span><span>Drag right side to look around</span></div>
 <div id="help">WASD: Move · E: Interact · Q: Store panel · Drag: Look around</div>
 <div id="joystick"><div id="stick"></div></div><button class="interact" id="touchInteract">USE</button>
 <div class="panel" id="panel"><h3 id="panelTitle">Store management</h3><p id="panelText">Manage the shop.</p><div class="actions" id="panelActions"></div></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast"></div><div id="pauseOverlay"><div id="pauseCard"><h2>Game paused</h2><p>Take a break. Your store simulation is paused.</p><button class="primary" id="resumeGame">Resume game</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 window.addEventListener('error',e=>{const el=document.getElementById('bootError');if(el){el.style.display='block';el.textContent='Game error: '+(e.message||'Unknown error')+'\\nRefresh the page and send this message.'}});
@@ -241,8 +241,23 @@ const solidRects=[
  {x:10.5,z:-5.4,w:2.9,d:1.05}
 ];
 const PLAYER_RADIUS=.38;
+const CUSTOMER_RADIUS=.31;
 function collidesAt(x,z){for(const r of solidRects){const px=THREE.MathUtils.clamp(x,r.x-r.w/2,r.x+r.w/2),pz=THREE.MathUtils.clamp(z,r.z-r.d/2,r.z+r.d/2);if((x-px)*(x-px)+(z-pz)*(z-pz)<PLAYER_RADIUS*PLAYER_RADIUS)return true;}return false;}
-function movePlayer(dx,dz){let nx=player.position.x+dx,nz=player.position.z+dz;if(!collidesAt(nx,player.position.z))player.position.x=nx;if(!collidesAt(player.position.x,nz))player.position.z=nz;}
+function collidesEntityAt(x,z,radius){
+ for(const r of solidRects){
+  const px=THREE.MathUtils.clamp(x,r.x-r.w/2,r.x+r.w/2),pz=THREE.MathUtils.clamp(z,r.z-r.d/2,r.z+r.d/2);
+  if((x-px)*(x-px)+(z-pz)*(z-pz)<radius*radius)return true;
+ }
+ return false;
+}
+function moveEntity(entity,dx,dz,radius){
+ const nx=entity.position.x+dx,nz=entity.position.z+dz;
+ if(!collidesEntityAt(nx,entity.position.z,radius))entity.position.x=nx;
+ if(!collidesEntityAt(entity.position.x,nz,radius))entity.position.z=nz;
+ entity.position.x=THREE.MathUtils.clamp(entity.position.x,-15.1+radius,15.1-radius);
+ entity.position.z=THREE.MathUtils.clamp(entity.position.z,-12+radius,12-radius);
+}
+function movePlayer(dx,dz){moveEntity(player,dx,dz,PLAYER_RADIUS);}
 // interactable zones
 const interactables=[{name:'Checkout counter',pos:new THREE.Vector3(0,0,4.5),type:'counter'},{name:'Movie section',pos:new THREE.Vector3(-7,0,-2.7),type:'movies'},{name:'Gaming section',pos:new THREE.Vector3(7,0,-2.7),type:'games'},{name:'Stockroom',pos:new THREE.Vector3(8.5,0,-3),type:'stock'}];
 // Stable mobile renderer: keep PBR texture maps and soft shadow maps enabled.
@@ -300,7 +315,20 @@ let forwardX=-Math.sin(cameraYaw),forwardZ=-Math.cos(cameraYaw),rightX=Math.cos(
 let ix=rightX*sx+forwardX*(-sy),iz=rightZ*sx+forwardZ*(-sy);
 let len=Math.hypot(ix,iz);if(len>.08){ix/=Math.max(1,len);iz/=Math.max(1,len);movePlayer(ix*4.1*dt,iz*4.1*dt);player.rotation.y=Math.atan2(ix,iz)}player.position.x=THREE.MathUtils.clamp(player.position.x,-15.1,15.1);player.position.z=THREE.MathUtils.clamp(player.position.z,-12.0,12.0);
 let nearest=null,dist=99;for(let item of interactables){let d=player.position.distanceTo(item.pos);if(d<2.2&&d<dist){nearest=item;dist=d}}near=nearest;$('touchInteract').style.opacity=near?'1':'.45';
-for(let c of customers){let v=c.goal.clone().sub(c.g.position);if(v.length()>.2){v.normalize();c.g.position.addScaledVector(v,dt*.75);c.g.rotation.y=Math.atan2(v.x,v.z)}}
+if(!paused)for(let i=0;i<customers.length;i++){
+ const c=customers[i],v=c.goal.clone().sub(c.g.position);
+ if(v.length()>.22){
+  v.normalize();const step=dt*.75,before=c.g.position.clone();
+  moveEntity(c.g,v.x*step,v.z*step,CUSTOMER_RADIUS);
+  if(c.g.position.distanceToSquared(before)<.00001){
+   const sideA=new THREE.Vector3(-v.z,0,v.x),sideB=sideA.clone().negate();
+   const options=[sideA,sideB].sort((a,b)=>a.dot(c.goal.clone().sub(c.g.position))-b.dot(c.goal.clone().sub(c.g.position)));
+   for(const side of options){moveEntity(c.g,side.x*step,side.z*step,CUSTOMER_RADIUS);if(c.g.position.distanceToSquared(before)>.00001)break;}
+  }
+  for(let j=0;j<i;j++){const delta=c.g.position.clone().sub(customers[j].g.position);if(delta.length()<.68){delta.y=0;delta.normalize();moveEntity(c.g,delta.x*.025,delta.z*.025,CUSTOMER_RADIUS);}}
+  c.g.rotation.y=Math.atan2(v.x,v.z);
+ }
+}
 const followDist=cameraDistance;
 const desired=new THREE.Vector3(
  player.position.x+Math.sin(cameraYaw)*followDist,
