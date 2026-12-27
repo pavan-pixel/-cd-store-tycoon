@@ -281,9 +281,6 @@ const screenMat=new THREE.MeshBasicMaterial({color:0x142b3b});
 const neonMat=new THREE.MeshStandardMaterial({color:0x58d6b0,emissive:0x1b9d75,emissiveIntensity:1.05,roughness:.3});
 for(let x of [-12,12]){
  box(.12,4.8,.12,x,2.7,0,trimMat);
- for(let z of [-7,-1,5]){
-  box(.18,2.6,.16,x>0?15.7:-15.7,2.7,z,trimMat);
- }
 }
 for(let x of [-11,0,11]){
  box(3.8,.12,2.1,x,5.05,-2.8,trimMat);
@@ -306,9 +303,7 @@ function displayIsland(x,z,color){
  box(2.35,.06,.08,x,1.5,z-.48,neonMat);
 }
 displayIsland(-1.8,-2.5,0x4b8caa);displayIsland(1.8,-2.5,0x4b8caa);
-for(let x=-13;x<=13;x+=2.6){
- box(.06,2.8,.08,x,1.6,11.85,neonMat);
-}
+// Keep the storefront opening visually clear: no decorative posts across the entrance.
 
 // Physical collision map: player uses a circular body against static rectangular obstacles.
 const solidRects=[
