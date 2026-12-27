@@ -22,7 +22,7 @@ button:disabled{opacity:.4}
 .panel{position:fixed;z-index:8;right:14px;top:82px;width:min(300px,calc(100vw - 28px));background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;display:none;box-shadow:0 12px 35px #0008}
 .panel h3{margin:0 0 7px;font-size:14px}.panel p{margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.5}.panel .actions{display:flex;gap:8px}.panel .actions button{flex:1}
 .toast{position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:12px;padding:12px 18px;font-weight:750;display:none;max-width:85vw;text-align:center}
-#pauseOverlay{position:fixed;z-index:20;inset:0;display:none;align-items:center;justify-content:center;background:#070c13c9;backdrop-filter:blur(8px)}#pauseCard{width:min(320px,calc(100vw - 36px));padding:22px;background:#111c29;border:1px solid #46586b;border-radius:16px;text-align:center;box-shadow:0 20px 60px #0009}#pauseCard h2{margin:0 0 8px}#pauseCard p{color:var(--muted);font-size:13px;line-height:1.5}#pauseCard button{width:100%;margin-top:8px;padding:12px}#help{position:fixed;z-index:4;right:14px;bottom:14px;color:#d4deea;font-size:10px;background:#101721bb;padding:8px 10px;border-radius:9px}
+#pauseOverlay{position:fixed;z-index:20;inset:0;display:none;align-items:center;justify-content:center;background:#070c13c9;backdrop-filter:blur(8px)}#pauseCard{width:min(320px,calc(100vw - 36px));padding:22px;background:#111c29;border:1px solid #46586b;border-radius:16px;text-align:center;box-shadow:0 20px 60px #0009}#pauseCard h2{margin:0 0 8px}#pauseCard p{color:var(--muted);font-size:13px;line-height:1.5}#pauseCard button{width:100%;margin-top:8px;padding:12px}#pauseOverlay{position:fixed;z-index:20;inset:0;display:none;align-items:center;justify-content:center;background:#070c13c9;backdrop-filter:blur(8px)}#pauseCard{width:min(320px,calc(100vw - 36px));padding:22px;background:#111c29;border:1px solid #46586b;border-radius:16px;text-align:center;box-shadow:0 20px 60px #0009}#pauseCard h2{margin:0 0 8px}#pauseCard p{color:var(--muted);font-size:13px;line-height:1.5}#pauseCard button{width:100%;margin-top:8px;padding:12px}#help{position:fixed;z-index:4;right:14px;bottom:14px;color:#d4deea;font-size:10px;background:#101721bb;padding:8px 10px;border-radius:9px}
 @media(pointer:coarse){#joystick{display:block}.interact{display:flex}.bottom{bottom:150px;left:50%;font-size:10px}#help{display:none}.objective{top:75px}}
 @media(max-width:700px){header{left:8px;right:8px;top:8px;flex-direction:column;align-items:flex-start}.brand{padding:7px 10px;font-size:12px}.brand small{font-size:8px}.stats{gap:10px;padding:7px 10px}.stats b{font-size:12px}.objective{top:105px;left:8px;max-width:190px;padding:8px;font-size:10px}.bottom{bottom:150px}.interact{right:16px;bottom:30px;width:68px;height:68px}#joystick{left:14px;bottom:20px}}
 @media(orientation:landscape) and (max-height:520px){header{flex-direction:row;align-items:flex-start}.brand{padding:5px 8px;font-size:10px}.brand small{font-size:7px}.stats{gap:8px;padding:5px 8px}.stats b{font-size:11px}.objective{top:62px;max-width:180px;padding:6px;font-size:9px}#joystick{width:92px;height:92px;left:12px;bottom:10px}#stick{left:22px;top:22px;width:44px;height:44px}.interact{width:58px;height:58px;right:14px;bottom:14px}.bottom{display:none}}
@@ -38,7 +38,7 @@ button:disabled{opacity:.4}
 <div id="help">WASD: Move · E: Interact · Q: Store panel · Drag: Look around</div>
 <div id="joystick"><div id="stick"></div></div><button class="interact" id="touchInteract">USE</button>
 <div class="panel" id="panel"><h3 id="panelTitle">Store management</h3><p id="panelText">Manage the shop.</p><div class="actions" id="panelActions"></div></div>
-<div class="toast" id="toast"></div><div id="pauseOverlay"><div id="pauseCard"><h2>Game paused</h2><p>Take a break. Your store simulation is paused.</p><button class="primary" id="resumeGame">Resume game</button></div></div>
+<div class="toast" id="toast"></div><div id="pauseOverlay"><div id="pauseCard"><h2>Game paused</h2><p>Take a break. Your store simulation is paused.</p><button class="primary" id="resumeGame">Resume game</button></div></div><div id="pauseOverlay"><div id="pauseCard"><h2>Game paused</h2><p>Take a break. Your store simulation is paused.</p><button class="primary" id="resumeGame">Resume game</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 window.addEventListener('error',e=>{const el=document.getElementById('bootError');if(el){el.style.display='block';el.textContent='Game error: '+(e.message||'Unknown error')+'\\nRefresh the page and send this message.'}});
@@ -278,16 +278,16 @@ if(near.type==='movies'||near.type==='games'){let movie=near.type==='movies';pan
 if(near.type==='stock'){panel('Stockroom',stockCollected?'Your stockroom is running low.':'Deliveries are ready. Move stock onto the shop floor.',[{label:'Restock movies (+12) · ₹1,800',primary:true,action:()=>{if(cash>=1800){cash-=1800;stockMovies+=12;stockCollected=true;hud();toast('12 movie discs added to inventory.')}else toast('Not enough cash.')}},{label:'Restock games (+6) · ₹4,800',action:()=>{if(cash>=4800){cash-=4800;stockGames+=6;stockCollected=true;hud();toast('6 games added to inventory.')}else toast('Not enough cash.')}}])}}
 function spawnCustomer(){if(!open)return;visitors++;let c=customers[visitors%customers.length];c.goal.set((Math.random()>.5?7:-7)+(Math.random()-.5),0,-2+Math.random()*3);hud();setTimeout(()=>{if(open){if(Math.random()<.6){let game=Math.random()<.48;if(game&&stockGames>0){stockGames--;cash+=gamePrice;revenue+=gamePrice;toast('A customer bought a game: '+money(gamePrice))}else if(stockMovies>0){stockMovies--;cash+=moviePrice;revenue+=moviePrice;toast('A customer bought a movie: '+money(moviePrice))}else toast('Customer left — shelves are empty.')}else toast('A customer browsed and left.');hud();spawnCustomer()}},4500+Math.random()*3000)}
 // movement, third-person follow camera
-const keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact();if(e.key.toLowerCase()==='q'){$('panel').style.display=$('panel').style.display==='block'?'none':'block';if($('panel').style.display==='block')panel('Store overview','Cash '+money(cash)+'. Movies: '+stockMovies+'. Games: '+stockGames+'.',[{label:'Hire assistant · ₹3,000',action:()=>{if(!assistant&&cash>=3000){cash-=3000;assistant=true;hud();toast('Assistant hired.')}}},{label:'Close',primary:true,action:()=>{}}])}if(e.key==='Escape')closePanel()});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact();if(e.key.toLowerCase()==='q'){$('panel').style.display=$('panel').style.display==='block'?'none':'block';if($('panel').style.display==='block')panel('Store overview','Cash '+money(cash)+'. Movies: '+stockMovies+'. Games: '+stockGames+'.',[{label:'Hire assistant · ₹3,000',action:()=>{if(!assistant&&cash>=3000){cash-=3000;assistant=true;hud();toast('Assistant hired.')}}},{label:'Close',primary:true,action:()=>{}}])}if(e.key==='Escape'){closePanel();if(paused)resumeGame();else pauseGame()}});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let joy={x:0,y:0},joyEl=$('joystick'),stick=$('stick'),joyActive=false;joyEl.addEventListener('pointerdown',e=>{joyActive=true;joyEl.setPointerCapture(e.pointerId);moveJoy(e)});joyEl.addEventListener('pointermove',e=>{if(joyActive)moveJoy(e)});function moveJoy(e){let r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=34;if(len>max){dx=dx/len*max;dy=dy/len*max}joy.x=dx/max;joy.y=dy/max;stick.style.transform=`translate(${dx}px,${dy}px)`}function endJoy(){joyActive=false;joy.x=joy.y=0;stick.style.transform='translate(0,0)'}joyEl.addEventListener('pointerup',endJoy);joyEl.addEventListener('pointercancel',endJoy);$('touchInteract').onclick=interact;
 let camDrag=false,last={x:0,y:0};
-renderer.domElement.addEventListener('pointerdown',e=>{
+renderer.domElement.addEventListener('pointerdown',e=>{if(paused)return;
  if((e.pointerType==='mouse'&&e.button===2)||(e.pointerType!=='mouse'&&e.clientX>innerWidth*.42)){
   camDrag=true;last={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId);
  }
 });
 renderer.domElement.addEventListener('pointermove',e=>{
- if(camDrag){cameraYaw-= (e.clientX-last.x)*.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch+(e.clientY-last.y)*.004,-.05,.62);last={x:e.clientX,y:e.clientY}}
+ if(camDrag&&!paused){cameraYaw-= (e.clientX-last.x)*.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch+(e.clientY-last.y)*.004,-.05,.62);last={x:e.clientX,y:e.clientY}}
 });
 renderer.domElement.addEventListener('pointerup',()=>camDrag=false);
 renderer.domElement.addEventListener('pointercancel',()=>camDrag=false);
@@ -309,8 +309,25 @@ function updateVisibility(){
   o.visible=o.userData._rangeVisible;
  });
 }
-let firstFrameRendered=false;const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);let sx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
-let sy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;
+let paused=false,firstFrameRendered=false;
+function keysClear(){for(const k in keys)keys[k]=false;camDrag=false}
+function pauseGame(){if(paused)return;paused=true;joy.x=joy.y=0;endJoy();keysClear();$('pauseOverlay').style.display='flex';}
+function resumeGame(){if(!paused)return;paused=false;$('pauseOverlay').style.display='none';clock.getDelta();}
+$('pauseToggle').addEventListener('click',pauseGame);
+$('resumeGame').addEventListener('click',resumeGame);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
+window.addEventListener('blur',()=>{keysClear();endJoy()});
+let fpsFrames=0,fpsElapsed=0,fpsLowTime=0,fpsHighTime=0,adaptiveLow=false;
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);let rawDt=Math.min(clock.getDelta(),.04),dt=paused?0:rawDt;
+ if(!paused){fpsFrames++;fpsElapsed+=rawDt;if(fpsElapsed>=1){const fps=Math.round(fpsFrames/fpsElapsed);$('fps').textContent=String(fps);
+  if(fps<28){fpsLowTime+=fpsElapsed;fpsHighTime=0}else if(fps>48){fpsHighTime+=fpsElapsed;fpsLowTime=0}else{fpsLowTime=0;fpsHighTime=0}
+  if(fpsLowTime>=3&&!adaptiveLow){adaptiveLow=true;renderer.shadowMap.enabled=false;renderer.setPixelRatio(1);toast('Performance mode enabled.')}
+  if(fpsHighTime>=10&&adaptiveLow){adaptiveLow=false;renderer.shadowMap.enabled=true;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));toast('Graphics quality restored.')}
+  fpsFrames=0;fpsElapsed=0;
+ }}
+let sx=paused?0:(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
+let sy=paused?0:(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;
 let forwardX=-Math.sin(cameraYaw),forwardZ=-Math.cos(cameraYaw),rightX=Math.cos(cameraYaw),rightZ=-Math.sin(cameraYaw);
 let ix=rightX*sx+forwardX*(-sy),iz=rightZ*sx+forwardZ*(-sy);
 let len=Math.hypot(ix,iz);if(len>.08){ix/=Math.max(1,len);iz/=Math.max(1,len);movePlayer(ix*4.1*dt,iz*4.1*dt);player.rotation.y=Math.atan2(ix,iz)}player.position.x=THREE.MathUtils.clamp(player.position.x,-15.1,15.1);player.position.z=THREE.MathUtils.clamp(player.position.z,-12.0,12.0);
