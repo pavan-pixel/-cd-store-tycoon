@@ -19,3 +19,6 @@ test('closing a day reports performance and advances the day',()=>{const b=setup
 test('suspending an empty shop does not advance the business day',()=>{const b=setup();b.restock('music-cd',1);b.open();b.sell();b.suspend();assert.equal(b.state.opened,false);assert.equal(b.state.day,1);assert.equal(b.state.lastDayReport,undefined)});
 
 test('daily close charges rent and electricity once',()=>{const b=setup();const before=b.cash;const report=b.close();assert.equal(b.cash,before-310);assert.equal(report.operatingCost,310);assert.equal(b.state.expenses.at(-1).type,'operating')});
+
+test('customers with insufficient budgets do not buy overpriced stock',()=>{const b=setup();b.restock('music-cd',2);b.open();const sale=b.sell({budget:150});assert.equal(sale.declined,true);assert.equal(b.state.inventory[0].stock,2);assert.equal(b.state.cash,4760);assert.equal(b.state.customersServed,0)});
+test('customers can buy items within their budget',()=>{const b=setup();b.restock('movie-disc',2);b.open();const sale=b.sell({budget:200});assert.equal(sale.item,'Movie discs');assert.equal(b.state.inventory[1].stock,1)});
