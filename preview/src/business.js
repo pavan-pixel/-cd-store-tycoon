@@ -35,7 +35,7 @@ export class StoreBusiness{
  summary(){return {cash:this.state.cash,day:this.state.day,revenue:this.state.totalRevenue,profit:this.state.totalProfit,customers:this.state.customersServed,reputation:Math.round(this.state.reputation),stock:this.state.inventory.reduce((n,p)=>n+p.stock,0)}}
 }
 export function createBusinessPanel(root,business,callbacks){
- root.innerHTML='';
+ root.querySelector('#businessPanel')?.remove();
  const panel=document.createElement('section');panel.id='businessPanel';panel.className='business-panel hidden';
  panel.innerHTML='<div class="business-card"><div class="business-head"><div><small>THE RECORD ROOM · MANAGEMENT</small><h2 id="businessTitle">Prepare your shop</h2></div><button id="businessClose" aria-label="Close">×</button></div><p id="businessMessage">Use your starting ₹5,000 carefully. Buy stock before opening.</p><div id="businessStats" class="business-stats"></div><div id="businessProducts" class="business-products"></div><div class="business-actions"><button id="buyStock">BUY STOCK</button><button id="openShop">OPEN THE SHOP</button><button id="closeShop" class="secondary">CLOSE DAY</button><button id="saveGame" class="secondary">SAVE GAME</button></div><div id="dayReport" class="day-report"></div><div id="salesLog" class="sales-log"></div></div>';
  root.append(panel);
