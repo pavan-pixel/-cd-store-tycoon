@@ -40,12 +40,17 @@ button:disabled{opacity:.4}
 <div class="toast" id="toast"></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { EffectComposer } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js';
+import { SSAOPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/SSAOPass.js';
+import { OutputPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js';
+import { Reflector } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/objects/Reflector.js';
 const root=document.querySelector('#game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x182330);scene.fog=new THREE.Fog(0x182330,24,55);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;root.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;root.appendChild(renderer.domElement);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,120);
 const target=new THREE.Vector3(0,1.15,0);
 let cameraYaw=0,cameraPitch=.22,cameraDistance=7.2;
-scene.add(new THREE.HemisphereLight(0xd9edff,0x41404a,2.1));const sun=new THREE.DirectionalLight(0xffe6c5,3.0);sun.position.set(-8,18,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-20;sun.shadow.camera.right=20;sun.shadow.camera.top=20;sun.shadow.camera.bottom=-20;scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xd9edff,0x41404a,1.65));const sun=new THREE.DirectionalLight(0xffe6c5,2.25);sun.position.set(-8,18,12);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.radius=5;sun.shadow.bias=-0.00018;sun.shadow.normalBias=.025;sun.shadow.camera.left=-20;sun.shadow.camera.right=20;sun.shadow.camera.top=20;sun.shadow.camera.bottom=-20;scene.add(sun);
 function proceduralTexture(kind){
  const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');
  if(kind==='floor'){
@@ -64,7 +69,7 @@ function proceduralTexture(kind){
 }
 const floorTex=proceduralTexture('floor');floorTex.repeat.set(4,3);
 const woodTex=proceduralTexture('wood');woodTex.repeat.set(2,1);
-const mats={floor:new THREE.MeshStandardMaterial({map:floorTex,roughness:.82}),wall:new THREE.MeshStandardMaterial({color:0x303e4c,roughness:.8}),dark:new THREE.MeshStandardMaterial({color:0x18222e,roughness:.75}),wood:new THREE.MeshStandardMaterial({map:woodTex,roughness:.72}),metal:new THREE.MeshStandardMaterial({color:0x536575,metalness:.65,roughness:.35}),glass:new THREE.MeshStandardMaterial({color:0x70b6c7,metalness:.25,roughness:.2,transparent:true,opacity:.38}),white:new THREE.MeshStandardMaterial({color:0xe8edf0,roughness:.45}),green:new THREE.MeshStandardMaterial({color:0x4fc99a,roughness:.5})};
+const mats={floor:new THREE.MeshStandardMaterial({map:floorTex,normalMap:floorMaps.normal,normalScale:new THREE.Vector2(.42,.42),roughnessMap:floorMaps.roughness,roughness:.82}),wall:new THREE.MeshStandardMaterial({color:0x303e4c,roughness:.8}),dark:new THREE.MeshStandardMaterial({color:0x18222e,roughness:.75}),wood:new THREE.MeshStandardMaterial({map:woodTex,normalMap:woodMaps.normal,normalScale:new THREE.Vector2(.28,.28),roughnessMap:woodMaps.roughness,roughness:.72}),metal:new THREE.MeshStandardMaterial({color:0x536575,metalness:.65,roughness:.35}),glass:new THREE.MeshStandardMaterial({color:0x70b6c7,metalness:.25,roughness:.2,transparent:true,opacity:.38}),white:new THREE.MeshStandardMaterial({color:0xe8edf0,roughness:.45}),green:new THREE.MeshStandardMaterial({color:0x4fc99a,roughness:.5})};
 function box(w,h,d,x,y,z,mat,opts={}){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 function cyl(r1,r2,h,x,y,z,mat){let m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,16),mat);m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
 function textTexture(text,bg='#142432',fg='#75e0b0'){let c=document.createElement('canvas');c.width=512;c.height=128;let x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,512,128);x.fillStyle=fg;x.font='bold 46px Arial';x.textAlign='center';x.fillText(text,256,82);let t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
@@ -124,7 +129,11 @@ parkedCar(-25,22,0x9d3f38);parkedCar(25,22,0x315b8a);
 exterior.traverse(o=>{if(o.isMesh){o.frustumCulled=true;o.matrixAutoUpdate=false;o.updateMatrix()}});
 
 // floor and building shell
-box(24,.35,19,0,-.25,0,mats.floor);box(24,6,.35,0,2.75,-9.5,mats.wall);box(.35,6,19,-12,2.75,0,mats.wall);box(.35,6,19,12,2.75,0,mats.wall);
+box(32,.35,26,0,-.25,0,mats.floor);box(32,6,.35,0,2.75,-13,mats.wall);box(.35,6,26,-16,2.75,0,mats.wall);box(.35,6,26,16,2.75,0,mats.wall);
+// Expanded storefront frontage with a wider central entrance vestibule.
+box(11,3,.16,-10.5,1.5,12.85,mats.glass);box(11,3,.16,10.5,1.5,12.85,mats.glass);
+box(.18,3,.22,-5,1.5,12.8,mats.metal);box(.18,3,.22,5,1.5,12.8,mats.metal);
+box(32,.2,.35,0,5.75,-13,mats.dark);
 box(24,.2,.35,0,5.75,-9.5,mats.dark); // rear fascia
 // ceiling beams, lighting
 for(let x=-9;x<=9;x+=6){box(.16,.22,18,x,5.2,0,mats.metal);let l=new THREE.PointLight(0xffe8c7,38,13);l.position.set(x,4.8,0);scene.add(l)}
@@ -185,8 +194,8 @@ const solidRects=[
  {x:-7,z:1.2,w:5.25,d:1.05},{x:7,z:1.2,w:5.25,d:1.05},
  {x:0,z:5.1,w:4.25,d:1.6},
  {x:-7,z:9.35,w:8,d:.3},{x:7,z:9.35,w:8,d:.3},
- {x:0,z:-9.5,w:24,d:.4},
- {x:-11.8,z:0,w:.4,d:19},{x:11.8,z:0,w:.4,d:19},
+ {x:0,z:-12.8,w:32,d:.4},{x:0,z:12.8,w:32,d:.4},
+ {x:-15.8,z:0,w:.4,d:26},{x:15.8,z:0,w:.4,d:26},
  {x:9,z:-5.7,w:.35,d:5.2},{x:10.5,z:-3.2,w:3.3,d:.35},{x:10.5,z:-8.2,w:3.3,d:.35},
  {x:10.5,z:-5.4,w:2.9,d:1.05}
 ];
@@ -195,8 +204,19 @@ function collidesAt(x,z){for(const r of solidRects){const px=THREE.MathUtils.cla
 function movePlayer(dx,dz){let nx=player.position.x+dx,nz=player.position.z+dz;if(!collidesAt(nx,player.position.z))player.position.x=nx;if(!collidesAt(player.position.x,nz))player.position.z=nz;}
 // interactable zones
 const interactables=[{name:'Checkout counter',pos:new THREE.Vector3(0,0,4.5),type:'counter'},{name:'Movie section',pos:new THREE.Vector3(-7,0,-2.7),type:'movies'},{name:'Gaming section',pos:new THREE.Vector3(7,0,-2.7),type:'games'},{name:'Stockroom',pos:new THREE.Vector3(8.5,0,-3),type:'stock'}];
+// Screen-space ambient occlusion and output color management.
+const composer=new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene,camera));
+const ssaoPass=new SSAOPass(scene,camera,innerWidth,innerHeight);
+ssaoPass.kernelRadius=12;ssaoPass.minDistance=.003;ssaoPass.maxDistance=.12;
+composer.addPass(ssaoPass);composer.addPass(new OutputPass());
+// A polished showroom inset uses a real planar reflection render target.
+const mirror=new Reflector(new THREE.PlaneGeometry(7,4),{
+ clipBias:.003,textureWidth:512,textureHeight:512,color:0x9aa8ad
+});
+mirror.rotation.x=-Math.PI/2;mirror.position.set(0,-.055,-1.5);mirror.material.transparent=true;mirror.material.opacity=.28;scene.add(mirror);
 // Player
-const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.65,5,10),new THREE.MeshStandardMaterial({color:0x4dbb91,roughness:.65}));body.position.y=.78;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),new THREE.MeshStandardMaterial({color:0xc99170}));head.position.y=1.42;head.castShadow=true;player.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.255,16,8,0,Math.PI*2,0,Math.PI*.52),new THREE.MeshStandardMaterial({color:0x24252a}));hair.position.y=1.49;player.add(hair);player.position.set(0,0,7);player.rotation.y=Math.PI;scene.add(player);
+const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.65,5,10),new THREE.MeshStandardMaterial({color:0x4dbb91,roughness:.65}));body.position.y=.78;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),new THREE.MeshPhysicalMaterial({color:0xc99170,roughness:.42,metalness:0,thickness:.35,attenuationDistance:.8,attenuationColor:new THREE.Color(0xd98d72),emissive:0x2b1008,emissiveIntensity:.035}));head.position.y=1.42;head.castShadow=true;player.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.255,16,8,0,Math.PI*2,0,Math.PI*.52),new THREE.MeshStandardMaterial({color:0x24252a}));hair.position.y=1.49;player.add(hair);player.position.set(0,0,7);player.rotation.y=Math.PI;scene.add(player);
 // customers
 const customers=[];function makeCustomer(x,z,color){let g=new THREE.Group();let b=new THREE.Mesh(new THREE.CapsuleGeometry(.29,.55,4,8),new THREE.MeshStandardMaterial({color}));b.position.y=.68;b.castShadow=true;g.add(b);let h=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),new THREE.MeshStandardMaterial({color:0xb98166}));h.position.y=1.27;g.add(h);g.position.set(x,0,z);scene.add(g);customers.push({g,goal:new THREE.Vector3(x,0,z),timer:0})}
 makeCustomer(-8,3,0x608ab0);makeCustomer(6,2,0xb16c82);makeCustomer(2,-1,0x9a9b61);
@@ -246,7 +266,7 @@ const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);
 let sy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;
 let forwardX=-Math.sin(cameraYaw),forwardZ=-Math.cos(cameraYaw),rightX=Math.cos(cameraYaw),rightZ=-Math.sin(cameraYaw);
 let ix=rightX*sx+forwardX*(-sy),iz=rightZ*sx+forwardZ*(-sy);
-let len=Math.hypot(ix,iz);if(len>.08){ix/=Math.max(1,len);iz/=Math.max(1,len);movePlayer(ix*4.1*dt,iz*4.1*dt);player.rotation.y=Math.atan2(ix,iz)}player.position.x=THREE.MathUtils.clamp(player.position.x,-11.25,11.25);player.position.z=THREE.MathUtils.clamp(player.position.z,-9.05,8.95);
+let len=Math.hypot(ix,iz);if(len>.08){ix/=Math.max(1,len);iz/=Math.max(1,len);movePlayer(ix*4.1*dt,iz*4.1*dt);player.rotation.y=Math.atan2(ix,iz)}player.position.x=THREE.MathUtils.clamp(player.position.x,-15.1,15.1);player.position.z=THREE.MathUtils.clamp(player.position.z,-12.0,12.0);
 let nearest=null,dist=99;for(let item of interactables){let d=player.position.distanceTo(item.pos);if(d<2.2&&d<dist){nearest=item;dist=d}}near=nearest;$('touchInteract').style.opacity=near?'1':'.45';
 for(let c of customers){let v=c.goal.clone().sub(c.g.position);if(v.length()>.2){v.normalize();c.g.position.addScaledVector(v,dt*.75);c.g.rotation.y=Math.atan2(v.x,v.z)}}
 const followDist=cameraDistance;
@@ -261,10 +281,10 @@ const camRay=new THREE.Raycaster(camOrigin,camVector.clone().normalize(),.15,cam
 const camHits=camRay.intersectObjects(scene.children,true).filter(hit=>!player.children.includes(hit.object));
 const safeDesired=camHits.length?camOrigin.clone().addScaledVector(camVector.normalize(),Math.max(1.25,camHits[0].distance-.3)):desired;
 camera.position.lerp(safeDesired,1-Math.exp(-9*dt));
-camera.lookAt(target);if((cullTick++%8)===0)updateVisibility();renderer.render(scene,camera)}
+camera.lookAt(target);if((cullTick++%8)===0)updateVisibility();composer.render()}
 function resize(){
  const w=Math.max(1,document.documentElement.clientWidth),h=Math.max(1,window.visualViewport?.height||document.documentElement.clientHeight);
- renderer.setSize(w,h,false);camera.aspect=w/h;
+ renderer.setSize(w,h,false);composer.setSize(w,h);ssaoPass.setSize(w,h);camera.aspect=w/h;
  camera.fov=w>h?66:58;camera.updateProjectionMatrix();
 }
 window.addEventListener('resize',resize,{passive:true});
