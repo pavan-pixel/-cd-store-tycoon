@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const dist=path.join(root,'dist');
+let html=fs.readFileSync(path.join(dist,'index.template.html'),'utf8');
+const js=html.match(/src="\.\/assets\/([^\"]+\.js)"/);
+const css=html.match(/href="\.\/assets\/([^\"]+\.css)"/);
+if(!js||!css)throw new Error('Vite output is missing the app JS or CSS entry');
+fs.copyFileSync(path.join(dist,'assets',js[1]),path.join(root,'game.js'));
+fs.copyFileSync(path.join(dist,'assets',css[1]),path.join(root,'game.css'));
+html=html.replace(js[0],'src="./game.js?v=0.2.0"').replace(css[0],'href="./game.css?v=0.2.0"');
+fs.writeFileSync(path.join(root,'index.html'),html);
+fs.writeFileSync(path.join(root,'play.html'),html);
+console.log('GitHub Pages files generated: index.html, play.html, game.js, game.css');
