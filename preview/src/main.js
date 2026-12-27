@@ -12,15 +12,15 @@ const city=buildHyderabadCity(THREE,scene,M,cube),{shop,door}=city;
 function fallbackHuman(){const g=new THREE.Group(),skin=M(0x9a6b50),shirt=M(0x252d36),pants=M(0x20242b),arms=[],legs=[];cube(g,.5,1,.3,0,1,0,shirt);const head=new THREE.Mesh(new THREE.SphereGeometry(.2,20,16),skin);head.position.y=1.72;g.add(head);for(const side of [-1,1]){const a=new THREE.Group();a.position.set(side*.29,1.28,0);g.add(a);cube(a,.14,.58,.14,0,-.25,0,shirt);arms.push(a);const l=new THREE.Group();l.position.set(side*.13,.65,0);g.add(l);cube(l,.19,.65,.22,0,-.28,0,pants);legs.push(l)}return{g,arms,legs,mixer:null,model:false}}
 const player=fallbackHuman();scene.add(player.g);
 const characterLoader=new GLTFLoader();let playerWalkAction=null;
-characterLoader.load('https://grab3d.com/dl/man-base-character-rigged/man-base-character-rigged.glb',gltf=>{
+characterLoader.load('https://d2ol7oe51mr4n9.cloudfront.net/user_3FMnQPp3xO94lv3N4wZNqcEpPD3/53284197-fc67-4111-a710-37dfc51d20e5.glb',gltf=>{
  const model=gltf.scene;model.updateMatrixWorld(true);
  const bounds=new THREE.Box3().setFromObject(model),height=bounds.max.y-bounds.min.y;
  const scale=height>0?1.78/height:1;model.scale.setScalar(scale);model.position.y=-bounds.min.y*scale;
  player.g.clear();player.g.add(model);player.arms=[];player.legs=[];player.model=true;
  model.rotation.y=Math.PI;
  if(gltf.animations.length){player.mixer=new THREE.AnimationMixer(model);const clip=gltf.animations.find(a=>/walk/i.test(a.name))||gltf.animations[0];playerWalkAction=player.mixer.clipAction(clip);playerWalkAction.play();playerWalkAction.paused=true;}
- console.info('CC0 protagonist loaded',gltf.animations.map(a=>a.name));
-},undefined,error=>console.error('CC0 protagonist failed to load; fallback remains active.',error));
+ console.info('Hosted protagonist loaded',gltf.animations.map(a=>a.name));
+},undefined,error=>console.error('Hosted protagonist failed to load.',error));
 player.g.position.set(0,0,25);let yaw=0,pitch=.12,playing=false,paused=false,cutscene=false,mission=0,doorOpened=false;const target=new THREE.Vector3(),desired=new THREE.Vector3();
 function cameraFollow(dt){target.set(player.g.position.x,1.25,player.g.position.z);desired.set(target.x+Math.sin(yaw)*5,target.y+2.1+pitch*2,target.z+Math.cos(yaw)*5);camera.position.lerp(desired,1-Math.exp(-6*dt));camera.lookAt(target)}
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
