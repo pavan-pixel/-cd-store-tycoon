@@ -23,9 +23,10 @@ export class StoreBusiness{
   return {ok:true,message:'Purchased '+qty+' '+p.name+'.'};
  }
  open(){if(!this.ready)return {ok:false,message:'Buy some stock before opening.'};this.state.opened=true;this.save();return {ok:true,message:'The shop is open. Customers can now visit.'}}
- sell(){
+ sell(customer={budget:650}){
   if(!this.state.opened)return null;
-  const available=this.state.inventory.filter(p=>p.stock>0);if(!available.length){this.state.opened=false;this.save();return {outOfStock:true}}
+  const stocked=this.state.inventory.filter(p=>p.stock>0);if(!stocked.length){this.state.opened=false;this.save();return {outOfStock:true}}
+  const available=stocked.filter(p=>p.price<=Number(customer.budget??650));if(!available.length)return {declined:true,reason:'budget'};
   const p=available[Math.floor(Math.random()*available.length)],profit=p.price-p.cost;p.stock--;this.state.cash+=p.price;this.state.totalRevenue+=p.price;this.state.totalProfit+=profit;this.state.customersServed++;this.state.reputation=Math.min(100,this.state.reputation+.35);
   const sale={day:this.state.day,item:p.name,amount:p.price,profit,time:new Date().toISOString()};this.state.sales.push(sale);if(this.state.sales.length>100)this.state.sales.shift();this.save();return sale;
  }
