@@ -82,7 +82,7 @@ let look=false,lx=0,ly=0;canvas.addEventListener('pointerdown',e=>{if(!playing||
 function show(id){$(id).classList.remove('hidden')}function hide(id){$(id).classList.add('hidden')}
 function setTask(title,sub){$('#mission b').textContent=title;$('#mission span').textContent=sub}
 const business=new StoreBusiness();
-const businessUI=createBusinessPanel($('#game'),business,{onRestock(){mission=5;setTask('Open your shop','Your starter stock is ready. Open the shop from the management panel.');saveProgress();},onOpen(){mission=6;customerClock=8;setTask('Serve your first customer','The shop is open. Wait for customers and keep an eye on stock.');saveProgress();},onUpdate(){updateCashHUD()},onSave(){saveProgress()}});
+const businessUI=createBusinessPanel($('#game'),business,{onRestock(){mission=5;setTask('Open your shop','Your starter stock is ready. Open the shop from the management panel.');saveProgress();},onOpen(){mission=6;customerClock=8;setTask('Serve your first customer','The shop is open. Wait for customers and keep an eye on stock.');saveProgress();},onUpdate(){updateCashHUD()},onCloseDay(report){setTask('Day '+report.day+' complete','Gross profit ₹'+report.profit+'. Restock and open again when you are ready.');saveProgress()},onSave(){saveProgress()}});
 function updateCashHUD(){const cash=$('#hud strong span');if(cash)cash.textContent=business.cash.toLocaleString('en-IN')}
 const WORLD_SAVE_KEY='pixel-disc-world-save-v1';
 function saveProgress(){if(!playing||mission<4)return;localStorage.setItem(WORLD_SAVE_KEY,JSON.stringify({version:1,mission,position:{x:player.g.position.x,y:player.g.position.y,z:player.g.position.z},yaw,doorOpened,doorOpenTarget}));business.save()}
