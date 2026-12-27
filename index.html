@@ -601,3 +601,6 @@ window.addEventListener('resize',resize,{passive:true});
 window.addEventListener('orientationchange',()=>setTimeout(resize,180),{passive:true});
 window.visualViewport?.addEventListener('resize',resize,{passive:true});
 screen.orientation?.addEventListener?.('change',()=>setTimeout(resize,180));
+const hadSave=loadGame();if(assistant)makeEmployee();if(hadSave)toast('Saved store loaded.');refreshManagement();setInterval(()=>{if(!paused)saveGame()},20000);resize();hud();animate();setTimeout(()=>{if(!firstFrameRendered)showBootError('The scene did not render a frame. Check Safari WebGL support or reload the page.')},7000);
+</script>
+</body></html>
