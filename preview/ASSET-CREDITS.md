@@ -1,6 +1,11 @@
-# Third-party asset credits
+# Asset credits and licenses
 
-- **Rigged Figure** — Khronos Group / Cesium sample asset collection. Used as the player and pedestrian character model. Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0). Source: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/RiggedFigure
-- Three.js — MIT License. https://threejs.org/
+## Protagonist — Grab3D Man Base Mesh (rigged)
+- License: CC0 1.0 Universal; public-domain dedication, including commercial use and modification.
+- Direct GLB: https://grab3d.com/dl/man-base-character-rigged/man-base-character-rigged.glb
+- Model and license details: https://grab3d.com/models/characters/man-base-character/
+- The game loads this GLB at runtime from Grab3D. The binary is externally hosted, not copied into this repository.
+- The asset is a neutral base character with a skeleton and walk/run clips. It is not the finished custom protagonist; clothing, face/hair styling, and additional facial/acting animation remain to be produced.
 
-The Rigged Figure asset is loaded from the KhronosGroup glTF-Sample-Assets repository at runtime. This project is not affiliated with Khronos Group.
+## Runtime
+- Three.js 0.170.0 — MIT License.
