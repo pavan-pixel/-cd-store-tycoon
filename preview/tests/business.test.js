@@ -15,3 +15,5 @@ test('inventory and sales persist across instances',()=>{const b=setup();b.resto
 
 test('selling price cannot fall below cost or exceed five times cost',()=>{const b=setup();assert.equal(b.setPrice('music-cd',100),false);assert.equal(b.setPrice('music-cd',1100),false);assert.equal(b.setPrice('music-cd',280),true);assert.equal(b.state.inventory[0].price,280)});
 test('closing a day reports performance and advances the day',()=>{const b=setup();b.restock('music-cd',2);b.open();b.sell();const report=b.close();assert.equal(report.day,1);assert.equal(report.customers,1);assert.equal(report.revenue,220);assert.equal(report.profit,100);assert.equal(b.state.day,2);assert.equal(b.state.opened,false)});
+
+test('suspending an empty shop does not advance the business day',()=>{const b=setup();b.restock('music-cd',1);b.open();b.sell();b.suspend();assert.equal(b.state.opened,false);assert.equal(b.state.day,1);assert.equal(b.state.lastDayReport,undefined)});
