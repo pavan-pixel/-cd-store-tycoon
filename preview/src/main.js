@@ -17,23 +17,40 @@ let joy={x:0,y:0},active=false;const base=$('#base'),stick=$('#stick');base.addE
 let look=false,lx=0,ly=0;canvas.addEventListener('pointerdown',e=>{if(!playing||cutscene||e.clientX<innerWidth*.38)return;look=true;lx=e.clientX;ly=e.clientY;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(look){yaw-=(e.clientX-lx)*.006;pitch=THREE.MathUtils.clamp(pitch+(e.clientY-ly)*.004,-.05,.55);lx=e.clientX;ly=e.clientY}});canvas.addEventListener('pointerup',()=>look=false);canvas.addEventListener('pointercancel',()=>look=false);
 function show(id){$(id).classList.remove('hidden')}function hide(id){$(id).classList.add('hidden')}
 function setTask(title,sub){$('#mission b').textContent=title;$('#mission span').textContent=sub}
+let scoreContext=null,scoreNodes=[];
+function startOriginalScore(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!scoreContext)scoreContext=new AC();if(scoreContext.state==='suspended')scoreContext.resume();
+  scoreNodes.forEach(n=>{try{n.stop?.()}catch(e){}});scoreNodes=[];
+  const ctx=scoreContext,master=ctx.createGain();master.gain.setValueAtTime(.0001,ctx.currentTime);master.gain.exponentialRampToValueAtTime(.17,ctx.currentTime+2.5);master.connect(ctx.destination);scoreNodes.push(master);
+  const filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=850;filter.connect(master);
+  [110,164.81,220,261.63].forEach((freq,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.value=[.22,.12,.09,.06][i];osc.connect(gain);gain.connect(filter);osc.start();scoreNodes.push(osc)});
+  const pulse=ctx.createOscillator(),pulseGain=ctx.createGain();pulse.type='triangle';pulse.frequency.value=55;pulseGain.gain.value=.035;pulse.connect(pulseGain);pulseGain.connect(master);pulse.start();scoreNodes.push(pulse);
+  // Soft, original two-note motif. No external track or copyrighted recording.
+  const motif=[220,261.63,196,164.81,220,293.66,261.63,196];let step=0;
+  const playNote=()=>{if(!cutscene||!scoreContext)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=motif[step++%motif.length];g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.11,ctx.currentTime+.3);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+2.1);o.connect(g);g.connect(master);o.start();o.stop(ctx.currentTime+2.2);scoreNodes.push(o);setTimeout(playNote,1800)};playNote();
+ }catch(e){console.warn('Intro score unavailable',e)}
+}
+function fadeScore(){if(scoreContext&&scoreNodes[0]){const g=scoreNodes[0].gain;g.cancelScheduledValues(scoreContext.currentTime);g.setTargetAtTime(.0001,scoreContext.currentTime,.7)}}
 function startOpening(){
- hide('#storyScreen');show('#hud');show('#mission');hide('#touch');playing=true;cutscene=true;mission=0;paused=false;
+ hide('#storyScreen');show('#hud');show('#mission');hide('#touch');playing=true;cutscene=true;mission=0;paused=false;startOriginalScore();
  player.g.position.set(0,0,31);player.g.rotation.y=Math.PI;
  const shots=[
-  {speaker:'NARRATOR',line:'Hyderabad. 7:18 AM. A new day begins on a street that has seen better days.',pos:[0,11,48],look:[0,2,10],duration:1600},
-  {speaker:'PAVAN',line:'This is it. The only thing Uncle left me… and somehow, I have to make it work.',pos:[4,3.2,34],look:[0,1.4,27],duration:1300,walk:true},
-  {speaker:'NARRATOR',line:'THE RECORD ROOM. Once the busiest music shop in this neighbourhood. Now, its shutters have been down for months.',pos:[-8,5,18],look:[0,2.7,9],duration:1400},
-  {speaker:'UNCLE RAVI · VOICE MESSAGE',line:'Pavan… the keys are under the counter. There is ₹5,000 in the drawer. It is not much, but it is a start. Don’t let this place die.',pos:[3,2.8,13],look:[0,1.7,9],duration:1300},
-  {speaker:'PAVAN',line:'I won’t, uncle. Let’s bring this place back.',pos:[-3,2.4,10],look:[0,1.5,8],duration:1100}
+  {speaker:'NARRATOR',line:'Hyderabad. 7:18 AM. The city is waking up. Somewhere on this street, a second chance is waiting.',pos:[-5,13,49],look:[0,2,11],duration:5200,hold:900},
+  {speaker:'PAVAN',line:'I thought I would have more time. Uncle… I hope I can do this.',pos:[3.8,2.9,34],look:[0,1.5,27],duration:4800,walk:true,hold:900},
+  {speaker:'NARRATOR',line:'THE RECORD ROOM. Once the heart of this neighbourhood. The sign is still here. The people are gone.',pos:[-9,5.4,17],look:[0,2.8,9],duration:5200,hold:1100},
+  {speaker:'UNCLE RAVI · VOICE MESSAGE',line:'Pavan, the keys are under the counter. There is five thousand rupees in the drawer. I know it is not much. But this shop… it deserves another chance.',pos:[2.8,2.7,13],look:[0,1.6,9],duration:6200,hold:1200},
+  {speaker:'PAVAN',line:'I will bring it back, uncle. One customer at a time.',pos:[-3,2.4,10],look:[0,1.5,8],duration:4600,hold:900}
  ];
- let index=0,shotStart=0,from=new THREE.Vector3(),to=new THREE.Vector3(),lookFrom=new THREE.Vector3(),lookTo=new THREE.Vector3(),moving=false;
+ let index=0,shotStart=0,from=new THREE.Vector3(),to=new THREE.Vector3(),lookFrom=new THREE.Vector3(),lookTo=new THREE.Vector3(),moving=false,advancing=false;
  const panel=$('#cinematic'),speaker=$('#speaker'),line=$('#line'),next=$('#nextLine');
- function enterShot(){const s=shots[index];speaker.textContent=s.speaker;line.textContent=s.line;from.copy(camera.position);to.set(...s.pos);lookFrom.copy(target);lookTo.set(...s.look);shotStart=performance.now();moving=!!s.walk;}
- function advance(){if(index<shots.length-1){index++;enterShot()}else{panel.classList.add('hidden');cutscene=false;show('#touch');mission=1;player.g.position.set(0,0,25);yaw=0;camera.position.set(0,3.4,18);setTask('Walk to the CD store entrance','Move with the joystick. Get close to the front door.');}}
- next.onclick=advance;$('#skipIntro').onclick=()=>{index=shots.length-1;advance()};
+ function enterShot(){const s=shots[index];speaker.textContent=s.speaker;line.textContent=s.line;from.copy(camera.position);to.set(...s.pos);lookFrom.copy(target);lookTo.set(...s.look);shotStart=performance.now();moving=!!s.walk;advancing=false;panel.classList.remove('shot-change');void panel.offsetWidth;panel.classList.add('shot-change');}
+ function advance(){if(advancing||!cutscene)return;advancing=true;if(index<shots.length-1){index++;enterShot()}else{panel.classList.add('hidden');cutscene=false;fadeScore();show('#touch');mission=1;player.g.position.set(0,0,25);yaw=0;camera.position.set(0,3.4,18);setTask('Walk to the CD store entrance','Move with the joystick. Get close to the front door.');}}
+ next.onclick=advance;$('#skipIntro').onclick=()=>{if(!cutscene)return;index=shots.length-1;advance()};
  panel.classList.remove('hidden');index=0;enterShot();
- function cinematicFrame(now){if(!cutscene)return;const s=shots[index],t=Math.min((now-shotStart)/s.duration,1),e=t*t*(3-2*t);camera.position.lerpVectors(from,to,e);const focus=lookFrom.clone().lerp(lookTo,e);camera.lookAt(focus);if(moving){player.g.position.z=31-6*e;player.g.position.x=Math.sin(e*Math.PI)*.7;player.g.rotation.y=Math.PI;const swing=Math.sin(now*.009)*.22;if(player.legs.length){player.legs[0].rotation.x=swing;player.legs[1].rotation.x=-swing;player.arms[0].rotation.x=-swing*.6;player.arms[1].rotation.x=swing*.6;}}requestAnimationFrame(cinematicFrame)}
+ function cinematicFrame(now){if(!cutscene)return;const s=shots[index],elapsed=now-shotStart,t=Math.min(elapsed/s.duration,1),e=t*t*(3-2*t);camera.position.lerpVectors(from,to,e);const focus=lookFrom.clone().lerp(lookTo,e);camera.lookAt(focus);if(moving){player.g.position.z=31-6*e;player.g.position.x=Math.sin(e*Math.PI)*.7;player.g.rotation.y=Math.PI;const swing=Math.sin(now*.009)*.22;if(player.legs.length){player.legs[0].rotation.x=swing;player.legs[1].rotation.x=-swing;player.arms[0].rotation.x=-swing*.6;player.arms[1].rotation.x=swing*.6;}}
+  if(elapsed>=s.duration+(s.hold||0))advance();requestAnimationFrame(cinematicFrame)}
  cinematicFrame(performance.now());
 }
 function interact(){if(!playing||paused||cutscene)return;const distance=player.g.position.distanceTo(new THREE.Vector3(0,0,9));if(mission===1){if(distance>4.2){setTask('Walk to the CD store entrance','You need to get closer to the front door.');return}if(!doorOpened){doorOpened=true;if(door)door.rotation.y=-Math.PI*.48;mission=2;setTask('Enter the store','The door is open. Walk inside.');return}}if(mission===2){if(player.g.position.z>5){setTask('Enter the store','Walk through the entrance.');return}mission=3;setTask('Explore your new store','Look around. Your story starts here.');return}if(mission===3)setTask('Explore your new store','The shelves are waiting to be filled.')}
