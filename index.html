@@ -387,15 +387,35 @@ function makeCustomer(x,z,color){
  customers.push({g,rig:model.rig,phase:model.phase,goal:new THREE.Vector3(x,0,z),state:"waiting",wait:0,product:"movie",paid:false});
 }
 makeCustomer(-2,16,0x608ab0);makeCustomer(0,17.5,0xb16c82);makeCustomer(2,16,0x9a9b61);
-let cash=25000,day=1,open=false,visitors=0,stockMovies=24,stockGames=16,moviePrice=299,gamePrice=1499,revenue=0,assistant=false,near=null,stockCollected=false,servedToday=0;
+let cash=25000,day=1,open=false,visitors=0,stockMovies=24,stockGames=16,moviePrice=299,gamePrice=1499,revenue=0,assistant=false,near=null,stockCollected=false,servedToday=0,pendingDeliveries=[];
 const money=n=>'₹'+Math.round(n).toLocaleString('en-IN');const $=id=>document.getElementById(id);
 function hud(){$('cash').textContent=money(cash);$('day').textContent=String(day).padStart(2,'0');$('storeStatus').textContent=open?'OPEN':'CLOSED';$('visitors').textContent=visitors}
 let toastTimer;function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.display='none',1900)}
 function panel(title,desc,buttons){$('panelTitle').textContent=title;$('panelText').textContent=desc;let a=$('panelActions');a.innerHTML='';for(let b of buttons){let el=document.createElement('button');el.textContent=b.label;el.className=b.primary?'primary':'';el.onclick=()=>{b.action();$('panel').style.display='none'};a.append(el)}$('panel').style.display='block'}
 function closePanel(){$('panel').style.display='none'}
-function interact(){if(!near){toast('Move closer to a counter, section or stockroom.');return}if(near.type==='counter'){panel('Checkout counter',open?'The shop is trading. Close the day when you are ready.':'Open your store to welcome customers and start sales.',[{label:open?'Store is open':'Open store',primary:true,action:()=>{if(!open){open=true;visitors=0;toast('Doors open! Customers are arriving.');$('objectiveText').textContent='Customers are shopping. Watch stock and close the day at the checkout.';hud();spawnCustomer()}}},{label:'Close day',action:()=>{if(open){open=false;day++;cash+=revenue;toast('Day closed. Revenue added: '+money(revenue));revenue=0;hud();$('objectiveText').textContent='New day. Restock from the stockroom and open again.'}else toast('The store is already closed.')}}])}
+function interact(){if(!near){toast('Move closer to a counter, section or stockroom.');return}if(near.type==='counter'){panel('Checkout counter',open?'The shop is trading. Close the day when you are ready.':'Open your store to welcome customers and start sales.',[{label:open?'Store is open':'Open store',primary:true,action:()=>{if(!open){open=true;visitors=0;toast('Doors open! Customers are arriving.');$('objectiveText').textContent='Customers are shopping. Watch stock and close the day at the checkout.';hud();spawnCustomer()}}},{label:'Close day',action:()=>{if(open){open=false;day++;cash+=revenue;revenue=0;if(assistant){cash-=500;toast('Day closed. Assistant wages: ₹500.');}else toast('Day closed. Revenue added: '+money(revenue));hud();$('objectiveText').textContent='New day. Restock from the stockroom and open again.'}else toast('The store is already closed.')}}])}
 if(near.type==='movies'||near.type==='games'){let movie=near.type==='movies';panel(movie?'Movie Blu-ray section':'Video game section',movie?stockMovies+' units on shelves. Selling price: '+money(moviePrice)+'.':' '+stockGames+' units on shelves. Selling price: '+money(gamePrice)+'.',[{label:'Change price −₹50',action:()=>{if(movie)moviePrice=Math.max(149,moviePrice-50);else gamePrice=Math.max(499,gamePrice-50);toast('Price adjusted lower.')}} ,{label:'Change price +₹50',primary:true,action:()=>{if(movie)moviePrice+=50;else gamePrice+=50;toast('Price adjusted higher.')}}])}
-if(near.type==='stock'){panel('Stockroom',stockCollected?'Your stockroom is running low.':'Deliveries are ready. Move stock onto the shop floor.',[{label:'Restock movies (+12) · ₹1,800',primary:true,action:()=>{if(cash>=1800){cash-=1800;stockMovies+=12;stockCollected=true;hud();toast('12 movie discs added to inventory.')}else toast('Not enough cash.')}},{label:'Restock games (+6) · ₹4,800',action:()=>{if(cash>=4800){cash-=4800;stockGames+=6;stockCollected=true;hud();toast('6 games added to inventory.')}else toast('Not enough cash.')}}])}}
+if(near.type==='stock'){panel('Stockroom & deliveries','Movies: '+stockMovies+' · Games: '+stockGames+' · Deliveries in transit: '+pendingDeliveries.length,[{label:'Order movies +12 · ₹1,800',primary:true,action:()=>orderDelivery('movies')},{label:'Order games +6 · ₹4,800',action:()=>orderDelivery('games')},{label:'Close',action:()=>{}}])}}
+function orderDelivery(kind){
+ const game=kind==='games',cost=game?4800:1800,qty=game?6:12;
+ if(cash<cost){toast('Not enough cash to place this order.');return}
+ cash-=cost;pendingDeliveries.push({kind,qty,remaining:assistant?5:10});
+ hud();toast((game?'Game':'Movie')+' delivery ordered. ETA '+(assistant?'5':'10')+' seconds.');
+}
+function managementPanel(){
+ const deliveries=pendingDeliveries.length;
+ panel('Store management','Cash '+money(cash)+' · Sales pending '+money(revenue)+' · Stock: '+stockMovies+' movies / '+stockGames+' games · Deliveries: '+deliveries,[{label:'Order movies · ₹1,800',primary:true,action:()=>orderDelivery('movies')},{label:'Order games · ₹4,800',action:()=>orderDelivery('games')},{label:assistant?'Assistant hired':'Hire assistant · ₹3,000',action:()=>{if(assistant){toast('Your assistant is already hired.');return}if(cash<3000){toast('Not enough cash.');return}cash-=3000;assistant=true;hud();toast('Assistant hired. Deliveries now arrive faster.')}},{label:'Close',action:()=>{}}]);
+}
+function updateDeliveries(dt){
+ for(let i=pendingDeliveries.length-1;i>=0;i--){
+  const d=pendingDeliveries[i];d.remaining-=dt;
+  if(d.remaining<=0){
+   if(d.kind==='games')stockGames+=d.qty;else stockMovies+=d.qty;
+   pendingDeliveries.splice(i,1);stockCollected=true;
+   toast(d.qty+' '+(d.kind==='games'?'games':'movies')+' delivered to stockroom.');hud();
+  }
+ }
+}
 function spawnCustomer(){
  if(!open)return;
  const c=customers.find(v=>v.state==="waiting"||v.state==="exiting");
@@ -418,7 +438,7 @@ function finishCustomer(c){
  c.state="waiting";c.goal.set(c.g.position.x,0,16+Math.random()*2);c.wait=1.5+Math.random()*2;
 }
 // movement, third-person follow camera
-const keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact();if(e.key.toLowerCase()==='q'){$('panel').style.display=$('panel').style.display==='block'?'none':'block';if($('panel').style.display==='block')panel('Store overview','Cash '+money(cash)+'. Movies: '+stockMovies+'. Games: '+stockGames+'.',[{label:'Hire assistant · ₹3,000',action:()=>{if(!assistant&&cash>=3000){cash-=3000;assistant=true;hud();toast('Assistant hired.')}}},{label:'Close',primary:true,action:()=>{}}])}if(e.key==='Escape'){closePanel();if(paused)resumeGame();else pauseGame()}});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact();if(e.key.toLowerCase()==='q'){$('panel').style.display=$('panel').style.display==='block'?'none':'block';if($('panel').style.display==='block')managementPanel()}if(e.key==='Escape'){closePanel();if(paused)resumeGame();else pauseGame()}});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let joy={x:0,y:0},joyEl=$('joystick'),stick=$('stick'),joyActive=false;joyEl.addEventListener('pointerdown',e=>{joyActive=true;joyEl.setPointerCapture(e.pointerId);moveJoy(e)});joyEl.addEventListener('pointermove',e=>{if(joyActive)moveJoy(e)});function moveJoy(e){let r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=34;if(len>max){dx=dx/len*max;dy=dy/len*max}joy.x=dx/max;joy.y=dy/max;stick.style.transform=`translate(${dx}px,${dy}px)`}function endJoy(){joyActive=false;joy.x=joy.y=0;stick.style.transform='translate(0,0)'}joyEl.addEventListener('pointerup',endJoy);joyEl.addEventListener('pointercancel',endJoy);$('touchInteract').onclick=interact;
 let camDrag=false,last={x:0,y:0};
 renderer.domElement.addEventListener('pointerdown',e=>{if(paused)return;
@@ -466,6 +486,7 @@ function animate(){requestAnimationFrame(animate);let rawDt=Math.min(clock.getDe
   if(fpsHighTime>=10&&adaptiveLow){adaptiveLow=false;renderer.shadowMap.enabled=true;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));toast('Graphics quality restored.')}
   fpsFrames=0;fpsElapsed=0;
  }}
+if(!paused)updateDeliveries(dt);
 let sx=paused?0:(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
 let sy=paused?0:(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;
 let forwardX=-Math.sin(cameraYaw),forwardZ=-Math.cos(cameraYaw),rightX=Math.cos(cameraYaw),rightZ=-Math.sin(cameraYaw);
