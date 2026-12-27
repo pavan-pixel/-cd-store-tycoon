@@ -52,7 +52,7 @@ export function createBusinessPanel(root,business,callbacks){
  $('#businessClose').onclick=()=>panel.classList.add('hidden');
  $('#buyStock').onclick=()=>{let count=0;panel.querySelectorAll('[data-stock]').forEach(input=>{const q=Number(input.value);if(q>0){const r=business.restock(input.dataset.stock,q);if(r.ok)count+=q;else $('#businessMessage').textContent=r.message}});if(count){$('#businessMessage').textContent='Purchased '+count+' items. Your shelves are stocked.';callbacks.onRestock?.()}render();callbacks.onUpdate?.()};
  $('#openShop').onclick=()=>{const r=business.open();$('#businessMessage').textContent=r.message;if(r.ok)callbacks.onOpen?.();render();callbacks.onUpdate?.()};
- $('#saveGame').onclick=()=>{business.save();$('#businessMessage').textContent='Progress saved on this device.'};
+ $('#saveGame').onclick=()=>{business.save();callbacks.onSave?.();$('#businessMessage').textContent='Progress saved on this device.'};
  render();
  return {show(){render();panel.classList.remove('hidden')},hide(){panel.classList.add('hidden')},render,message(v){$('#businessMessage').textContent=v}};
 }
