@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { StoreBusiness } from '../src/business.js';
+function setup(){
+ const data=new Map();
+ globalThis.localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+ return new StoreBusiness();
+}
+test('starts with ₹5,000 and empty inventory',()=>{const b=setup();assert.equal(b.cash,5000);assert.equal(b.ready,false)});
+test('restock deducts cost and adds stock',()=>{const b=setup();const r=b.restock('music-cd',5);assert.equal(r.ok,true);assert.equal(b.cash,4400);assert.equal(b.state.inventory[0].stock,5)});
+test('rejects stock purchase that exceeds available cash',()=>{const b=setup();const r=b.restock('retro-game',20);assert.equal(r.ok,false);assert.equal(b.cash,5000)});
+test('cannot open shop without stock',()=>{const b=setup();assert.equal(b.open().ok,false)});
+test('open shop sells an item and records gross profit',()=>{const b=setup();b.restock('music-cd',2);assert.equal(b.open().ok,true);const sale=b.sell();assert.ok(sale);assert.equal(b.state.inventory[0].stock,1);assert.equal(b.state.cash,5000-240+220);assert.equal(b.state.totalProfit,100);assert.equal(b.state.customersServed,1)});
+test('inventory and sales persist across instances',()=>{const b=setup();b.restock('movie-disc',3);const next=new StoreBusiness();assert.equal(next.state.inventory[1].stock,3);assert.equal(next.cash,4730)});
