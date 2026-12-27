@@ -1,0 +1,15 @@
+{
+  "name": "cd-store-tycoon-preview",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {"dev":"vite --host 0.0.0.0", "build":"vite build", "preview":"vite preview --host 0.0.0.0", "check":"node --check src/main.js"},
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.17.3",
+    "@huggingface/transformers": "^3.7.2",
+    "meshoptimizer": "^0.22.0",
+    "postprocessing": "^6.37.8",
+    "three": "0.170.0"
+  },
+  "devDependencies": {"vite":"^6.0.7"}
+}
