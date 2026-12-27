@@ -32,7 +32,7 @@ export class StoreBusiness{
  setPrice(id,price){const p=this.state.inventory.find(x=>x.id===id);if(!p)return false;const v=Math.floor(Number(price));if(!Number.isFinite(v)||v<p.cost||v>p.cost*5)return false;p.price=v;this.save();return true}
  suspend(){this.state.opened=false;this.save()}
  close(){this.state.opened=false;this.save();return this.closeDay()}
- closeDay(){const report={day:this.state.day,revenue:this.state.sales.filter(s=>s.day===this.state.day).reduce((n,s)=>n+s.amount,0),profit:this.state.sales.filter(s=>s.day===this.state.day).reduce((n,s)=>n+s.profit,0),customers:this.state.sales.filter(s=>s.day===this.state.day).length,cash:this.state.cash};this.state.lastDayReport=report;this.state.day++;this.save();return report}
+ closeDay(){const day=this.state.day,revenue=this.state.sales.filter(s=>s.day===day).reduce((n,s)=>n+s.amount,0),grossProfit=this.state.sales.filter(s=>s.day===day).reduce((n,s)=>n+s.profit,0),customers=this.state.sales.filter(s=>s.day===day).length;const rent=250,utilities=60,operatingCost=rent+utilities;this.state.cash-=operatingCost;this.state.expenses.push({day,type:'operating',amount:operatingCost,label:'Daily rent and electricity'});const report={day,revenue,grossProfit,operatingCost,netProfit:grossProfit-operatingCost,customers,cash:this.state.cash};this.state.lastDayReport=report;this.state.day++;this.save();return report}
  summary(){return {cash:this.state.cash,day:this.state.day,revenue:this.state.totalRevenue,profit:this.state.totalProfit,customers:this.state.customersServed,reputation:Math.round(this.state.reputation),stock:this.state.inventory.reduce((n,p)=>n+p.stock,0)}}
 }
 export function createBusinessPanel(root,business,callbacks){
@@ -47,7 +47,7 @@ export function createBusinessPanel(root,business,callbacks){
   $('#businessProducts').innerHTML=s.inventory.map(p=>'<article class="product-row"><div class="product-swatch" style="background:#'+p.colour.toString(16).padStart(6,'0')+'"></div><div class="product-info"><b>'+p.name+'</b><small>Buy ₹'+p.cost+' · Stock '+p.stock+'/'+p.capacity+'</small><label class="price-edit">Selling price ₹<input type="number" min="'+p.cost+'" max="'+(p.cost*5)+'" value="'+p.price+'" data-price="'+p.id+'" '+(s.opened?'disabled':'')+'></label></div><label>Qty<input type="number" min="0" max="'+(p.capacity-p.stock)+'" value="0" data-stock="'+p.id+'" '+(s.opened?'disabled':'')+'></label></article>').join('');
   $('#openShop').disabled=!business.ready||s.opened;
   $('#openShop').textContent=s.opened?'SHOP IS OPEN':'OPEN THE SHOP';
-  $('#buyStock').disabled=s.opened;$('#closeShop').disabled=!s.opened;$('#dayReport').innerHTML=s.lastDayReport?'<b>Last day · Day '+s.lastDayReport.day+'</b><p>Revenue ₹'+s.lastDayReport.revenue+' · Gross profit ₹'+s.lastDayReport.profit+' · Customers '+s.lastDayReport.customers+'</p>':'';
+  $('#buyStock').disabled=s.opened;$('#closeShop').disabled=!s.opened;$('#dayReport').innerHTML=s.lastDayReport?'<b>Last day · Day '+s.lastDayReport.day+'</b><p>Revenue ₹'+s.lastDayReport.revenue+' · Net profit ₹'+s.lastDayReport.netProfit+' · Costs ₹'+s.lastDayReport.operatingCost+' · Customers '+s.lastDayReport.customers+'</p>':'';
   $('#businessTitle').textContent=s.opened?'Your shop is open':'Prepare your shop';
   $('#salesLog').innerHTML='<b>Recent sales</b>'+(s.sales.slice(-5).reverse().map(x=>'<p>'+x.item+' <strong>₹'+x.amount+'</strong></p>').join('')||'<p>No sales yet.</p>');
  };
