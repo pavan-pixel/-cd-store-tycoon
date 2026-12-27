@@ -19,7 +19,7 @@ characterLoader.load('https://d2ol7oe51mr4n9.cloudfront.net/user_3FMnQPp3xO94lv3
  player.g.clear();player.g.add(model);player.arms=[];player.legs=[];player.model=true;
  // The rig faces local +Z; keep its forward axis aligned with world movement.
  if(gltf.animations.length){player.mixer=new THREE.AnimationMixer(model);const clip=gltf.animations.find(a=>/walk/i.test(a.name))||gltf.animations[0];playerWalkAction=player.mixer.clipAction(clip);}
- model.traverse(node=>{if(!node.isBone)return;const n=node.name.toLowerCase();let kind=null;if(/spine|chest|upperchest/.test(n))kind='chest';else if(/neck|head/.test(n))kind='head';else if(/shoulder|clavicle/.test(n))kind='shoulder';if(kind)idleRig.push({bone:node,rest:node.quaternion.clone(),kind});});
+ model.traverse(node=>{if(!node.isBone)return;const n=node.name.toLowerCase();let kind=null;if(/spine|chest|upperchest/.test(n))kind='chest';else if(/neck|head/.test(n))kind='head';else if(/leftarm|rightarm/.test(n))kind='upperArm';else if(/leftforearm|rightforearm/.test(n))kind='forearm';else if(/leftshoulder|rightshoulder|clavicle/.test(n))kind='shoulder';if(kind)idleRig.push({bone:node,rest:node.quaternion.clone(),kind,side:/left/.test(n)?1:/right/.test(n)?-1:0});});
  console.info('Hosted protagonist loaded',gltf.animations.map(a=>a.name));
 },undefined,error=>console.error('Hosted protagonist failed to load.',error));
 player.g.position.set(0,0,25);let yaw=0,pitch=.12,playing=false,paused=false,cutscene=false,mission=0,doorOpened=false,doorOpenTarget=0,verticalVelocity=0;const target=new THREE.Vector3(),desired=new THREE.Vector3();
