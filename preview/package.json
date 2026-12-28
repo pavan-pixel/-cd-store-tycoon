@@ -1,13 +1,14 @@
 {
-  "name": "cd-store-tycoon-preview",
+  "name": "pixel-and-disc",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build && node scripts/publish.js",
     "preview": "vite preview --host 0.0.0.0",
-    "check": "node --check src/main.js"
+    "check": "node --check src/main.js && node --check src/business.js",
+    "test": "node --test"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.17.3",
